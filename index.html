@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>动态搜索</title>
+<style>
+:root {
+    --bar-width: min(340px, calc(100vw - 40px));
+    --edge-pad: 12px;
+    /* 定义高级的平滑缓动曲线 */
+    --smooth-ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ---------- 去除原生样式 ---------- */
+* {
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+    box-sizing: border-box;
+}
+input,
+button,
+a {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+}
+input:focus,
+button:focus,
+a:focus {
+    outline: none;
+}
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+body {
+    background-color: #ffffff;
+    font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+/* ---------- 居中容器 ---------- */
+.container {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
+
+/* ---------- Bing / Baidu 文字 Logo（优雅浮现） ---------- */
+.logo {
+    position: absolute;
+    bottom: calc(100% + 22px);
+    left: 50%;
+    font-size: 34px;
+    font-weight: 800;
+    letter-spacing: -1.2px;
+    line-height: 1;
+    color: #b9b9b9;
+    white-space: nowrap;
+    user-select: none;
+    pointer-events: none;
+    
+    /* 初始状态：略微下沉、缩小、透明 */
+    opacity: 0;
+    transform: translateX(-50%) translateY(12px) scale(0.95);
+    /* 延迟 0.15s 等搜索框展开一点再出现 */
+    transition: opacity 0.5s ease, transform 0.6s var(--smooth-ease) 0.15s;
+}
+
+/* 展开后的最终状态 */
+.container.expanded .logo {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0) scale(1);
+    pointer-events: auto;
+    cursor: pointer;
+}
+
+.container.expanded .logo:active {
+    transform: translateX(-50%) translateY(0) scale(0.92);
+    transition: transform 0.1s;
+}
+
+/* ---------- 搜索框 ---------- */
+.search-box {
+    background: #f1f1f1;
+    height: 40px;
+    border-radius: 40px;
+    padding: 10px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* 输入框（初始收起状态） */
+.search-txt {
+    border: none;
+    background: none;
+    padding: 0;
+    color: #222222;
+    font-size: 16px;
+    line-height: 40px;
+    width: 0;
+    flex-shrink: 0;
+    /* 平滑展开动画 */
+    transition: width 0.6s var(--smooth-ease), padding 0.6s var(--smooth-ease);
+}
+.search-txt::placeholder {
+    color: #666666;
+}
+
+/* 展开后输入框的最终宽度 */
+.container.expanded .search-txt {
+    width: calc(var(--bar-width) - 72px);
+    padding: 0 6px;
+}
+
+.search-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #f1f1f1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+.search-btn svg {
+    stroke: #222;
+}
+
+/* ---------- 历史记录（优雅上浮） ---------- */
+.history {
+    position: absolute;
+    top: calc(100% + 14px);
+    left: 50%;
+    width: var(--bar-width);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    
+    /* 初始状态：不可见，略微下沉 */
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateX(-50%) translateY(-12px);
+    /* 延迟 0.25s 等搜索框和 Logo 出现后再上浮 */
+    transition:
+        opacity 0.5s ease 0.25s,
+        transform 0.6s var(--smooth-ease) 0.25s,
+        visibility 0.5s ease 0.25s;
+}
+
+/* 展开后的最终状态 */
+.container.expanded .history {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateX(-50%) translateY(0);
+}
+
+.history-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    color: #999;
+    padding: 0 var(--edge-pad);
+}
+
+.clear-btn {
+    border: none;
+    background: none;
+    color: #999;
+    font-size: 12px;
+    cursor: pointer;
+    padding: 2px 6px;
+    margin-right: -6px;
+    border-radius: 6px;
+    transition: background 0.2s, color 0.2s;
+}
+.clear-btn:hover {
+    background: #f1f1f1;
+    color: #555;
+}
+
+/* 历史列表 */
+.history-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 2px 0;
+    justify-content: center; 
+    overflow: hidden; 
+}
+
+.history-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    max-width: 100%;
+    padding: 6px 8px 6px 12px;
+    background: #f1f1f1;
+    border-radius: 20px;
+    font-size: 13px;
+    color: #444;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+.history-chip:hover {
+    background: #e6e6e6;
+}
+
+.chip-text {
+    max-width: 180px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.chip-del {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: #999;
+    font-size: 14px;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0;
+    transition: background 0.2s, color 0.2s;
+}
+.chip-del:hover {
+    background: #d5d5d5;
+    color: #333;
+}
+</style>
+</head>
+<body>
+
+<div class="container" id="container">
+    <div class="logo" id="engineLogo" title="点击切换搜索引擎">Bing</div>
+
+    <div class="search-box">
+        <input class="search-txt" id="inputVal" type="text" placeholder="Type to search">
+        <a class="search-btn" id="searchBtn" href="#">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+        </a>
+    </div>
+
+    <div class="history" id="history">
+        <div class="history-head">
+            <span>搜索历史</span>
+            <button class="clear-btn" id="clearBtn" type="button">清空</button>
+        </div>
+        <div class="history-list" id="historyList"></div>
+    </div>
+</div>
+
+<script>
+const container = document.getElementById('container');
+const input = document.getElementById('inputVal');
+const btn = document.getElementById('searchBtn');
+const historyEl = document.getElementById('history');
+const historyList = document.getElementById('historyList');
+const clearBtn = document.getElementById('clearBtn');
+const logoEl = document.getElementById('engineLogo');
+
+const HISTORY_KEY = 'bing_search_history';
+const ENGINE_KEY = 'search_engine';
+const MAX_HISTORY = 50;
+
+/* ---------- 搜索引擎切换 ---------- */
+let currentEngine = localStorage.getItem(ENGINE_KEY) || 'bing';
+
+function updateEngineUI() {
+    logoEl.textContent = currentEngine === 'baidu' ? 'Baidu' : 'Bing';
+}
+
+logoEl.addEventListener('click', function (e) {
+    e.stopPropagation();
+    currentEngine = currentEngine === 'bing' ? 'baidu' : 'bing';
+    localStorage.setItem(ENGINE_KEY, currentEngine);
+    updateEngineUI();
+});
+
+/* ---------- 历史记录存取 ---------- */
+function getHistory() {
+    try {
+        const raw = localStorage.getItem(HISTORY_KEY);
+        const list = raw ? JSON.parse(raw) : [];
+        return Array.isArray(list) ? list : [];
+    } catch (e) {
+        return [];
+    }
+}
+
+function saveHistory(list) {
+    try {
+        localStorage.setItem(HISTORY_KEY, JSON.stringify(list));
+    } catch (e) {}
+}
+
+function addHistory(keyword) {
+    let list = getHistory().filter(k => k !== keyword);
+    list.unshift(keyword);
+    if (list.length > MAX_HISTORY) list = list.slice(0, MAX_HISTORY);
+    saveHistory(list);
+    renderHistory();
+}
+
+function removeHistory(keyword) {
+    const list = getHistory().filter(k => k !== keyword);
+    saveHistory(list);
+    renderHistory();
+}
+
+function clearHistory() {
+    saveHistory([]);
+    renderHistory();
+}
+
+/* ---------- 渲染与动态裁剪 ---------- */
+function renderHistory() {
+    const list = getHistory();
+    historyList.innerHTML = '';
+
+    if (!list.length) {
+        // 如果没有记录，不显示头部的“搜索历史”和“清空”
+        historyEl.querySelector('.history-head').style.display = 'none';
+        return;
+    }
+    historyEl.querySelector('.history-head').style.display = 'flex';
+
+    list.forEach(function (kw) {
+        const chip = document.createElement('span');
+        chip.className = 'history-chip';
+        chip.title = kw;
+
+        const text = document.createElement('span');
+        text.className = 'chip-text';
+        text.textContent = kw;
+
+        const del = document.createElement('button');
+        del.className = 'chip-del';
+        del.type = 'button';
+        del.setAttribute('aria-label', '删除');
+        del.innerHTML = '&times;';
+
+        chip.appendChild(text);
+        chip.appendChild(del);
+
+        chip.addEventListener('click', function (e) {
+            if (e.target === del || del.contains(e.target)) return;
+            input.value = kw;
+            doSearch();
+        });
+
+        del.addEventListener('click', function (e) {
+            e.stopPropagation();
+            removeHistory(kw);
+        });
+
+        historyList.appendChild(chip);
+    });
+
+    /* 动态裁剪：电脑一行，手机两行 */
+    const isDesktop = window.innerWidth > 768;
+    const maxHeight = isDesktop ? 36 : 72; 
+
+    let modified = false;
+    while (historyList.scrollHeight > maxHeight && list.length > 1) {
+        historyList.removeChild(historyList.lastElementChild);
+        list.pop();
+        modified = true;
+    }
+
+    if (modified) {
+        saveHistory(list);
+    }
+}
+
+/* ---------- 搜索逻辑 ---------- */
+function doSearch() {
+    const keyword = input.value.trim();
+    if (!keyword) return;
+    
+    addHistory(keyword);
+    
+    if (currentEngine === 'baidu') {
+        window.location.href = "https://www.baidu.com/s?wd=" + encodeURIComponent(keyword);
+    } else {
+        window.location.href = "https://cn.bing.com/search?q=" + encodeURIComponent(keyword);
+    }
+}
+
+/* ---------- 事件绑定 ---------- */
+btn.addEventListener('click', function (e) {
+    e.preventDefault();
+    doSearch();
+});
+
+input.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') {
+        e.preventDefault();
+        doSearch();
+    }
+});
+
+clearBtn.addEventListener('click', function () {
+    clearHistory();
+});
+
+/* ---------- 窗口大小改变时重新计算裁剪 ---------- */
+let resizeTimer;
+window.addEventListener('resize', function () {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function () {
+        renderHistory();
+    }, 100);
+});
+
+/* ---------- 初始化 & 触发丝滑动画 ---------- */
+updateEngineUI();
+renderHistory();
+
+// 连续两层 requestAnimationFrame 保证浏览器先绘制出最初始（收拢）的静态画面，
+// 然后再加上 .expanded 触发 CSS 的过渡属性，这样动画会极其丝滑，绝不会闪烁。
+requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+        container.classList.add('expanded');
+    });
+});
+</script>
+</body>
+</html>
