@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="description" content="顶部自适应视频循环播放，加载完成后进入。">
+  <meta name="description" content="顶部自适应视频循环播放，音频与视频加载完成后进入并播放。">
   <meta name="theme-color" content="#a5000a">
   <title>纪念伟大的领袖和导师毛泽东同志诞辰一百三十三周年</title>
   <style>
@@ -86,7 +86,6 @@
     .main-title {
       font-family: "SimSun", "Songti SC", "STSong", "Noto Serif SC", serif;
       font-weight: 900;
-      /* 缩小一倍，回到 1.6rem ~ 2.4rem */
       font-size: clamp(1.6rem, 4.5vw, 2.4rem);
       line-height: 1.2;
       letter-spacing: .12em;
@@ -101,6 +100,8 @@
         0 0.5px 0 #ffffff,
         0 -0.5px 0 #ffffff;
     }
+
+    #bgAudio { display: none; }
 
     @media (max-width: 767px) {
       .video-wrap { max-width: 100%; }
@@ -138,68 +139,176 @@
     <h1 class="main-title">纪念伟大的领袖和导师毛泽东同志诞辰一百三十三周年</h1>
   </section>
 
+  <!-- 背景音频：循环播放 -->
+  <audio id="bgAudio" preload="auto" loop></audio>
+
   <script>
     (function () {
       var video = document.getElementById('introVideo');
+      var audio = document.getElementById('bgAudio');
       var loading = document.getElementById('loading');
       var loadingText = document.getElementById('loadingText');
       var progressText = document.getElementById('progressText');
+
       var released = false;
+      var videoReady = false;
+      var audioReady = false;
+      var startTime = Date.now();
 
-      var RAW_PATH = 'o0l1z2/o0l1z2.github.io/main/mmexport1794315679498.mp4';
-      var RAW_URL  = 'https://raw.githubusercontent.com/' + RAW_PATH;
-      var sources = [
-        'https://cdn.gh-proxy.org/'     + RAW_URL,
-        'https://v4.gh-proxy.org/'      + RAW_URL,
-        'https://hk.gh-proxy.org/'      + RAW_URL,
-        'https://edgeone.gh-proxy.org/' + RAW_URL
+      // ========== 资源地址 ==========
+      var VIDEO_PATH = 'o0l1z2/o0l1z2.github.io/main/mmexport1794315679498.mp4';
+      var VIDEO_RAW  = 'https://raw.githubusercontent.com/' + VIDEO_PATH;
+
+      var AUDIO_PATH = 'o0l1z2/o0l1z2.github.io/main/audio.mp3';
+      var AUDIO_RAW  = 'https://raw.githubusercontent.com/' + AUDIO_PATH;
+
+      // ========== 多节点 fallback ==========
+      var nodes = [
+        'https://cdn.gh-proxy.org/',
+        'https://v4.gh-proxy.org/',
+        'https://hk.gh-proxy.org/',
+        'https://edgeone.gh-proxy.org/'
       ];
-      var sourceIndex = 0;
 
-      function setSource(i) {
-        if (i >= sources.length) {
-          loading.classList.add('error');
-          loadingText.textContent = '加载失败，请刷新重试';
-          progressText.textContent = '';
+      var videoSources = nodes.map(function (n) { return n + VIDEO_RAW; });
+      var audioSources = nodes.map(function (n) { return n + AUDIO_RAW; });
+
+      var videoIndex = 0;
+      var audioIndex = 0;
+
+      function showError(msg) {
+        loading.classList.add('error');
+        loadingText.textContent = msg;
+        progressText.textContent = '';
+      }
+
+      // ========== 视频加载 ==========
+      function setVideoSource(i) {
+        if (i >= videoSources.length) {
+          showError('视频加载失败，请刷新重试');
           return;
         }
-        sourceIndex = i;
-        video.src = sources[i];
+        videoIndex = i;
+        video.src = videoSources[i];
         video.load();
       }
 
-      function release() {
-        if (released) return;
-        released = true;
-        loading.classList.add('hide');
-        video.play().catch(function () {});
+      video.addEventListener('error', function () {
+        setVideoSource(videoIndex + 1);
+      });
+
+      video.addEventListener('canplaythrough', function () {
+        videoReady = true;
+        updateProgress();
+        tryRelease();
+      });
+
+      // ========== 音频加载 ==========
+      function setAudioSource(i) {
+        if (i >= audioSources.length) {
+          showError('音频加载失败，请刷新重试');
+          return;
+        }
+        audioIndex = i;
+        audio.src = audioSources[i];
+        audio.load();
+      }
+
+      audio.addEventListener('error', function () {
+        setAudioSource(audioIndex + 1);
+      });
+
+      audio.addEventListener('canplaythrough', function () {
+        audioReady = true;
+        updateProgress();
+        tryRelease();
+      });
+
+      // ========== 进度 ==========
+      function getBufferRatio(el) {
+        var d = el.duration;
+        if (!isFinite(d) || d <= 0) return 0;
+        var buffered = 0;
+        for (var i = 0; i < el.buffered.length; i++) {
+          if (el.buffered.start(i) <= 0.1) {
+            buffered = Math.max(buffered, el.buffered.end(i));
+          }
+        }
+        return Math.min(1, buffered / d);
       }
 
       function updateProgress() {
-        var d = video.duration;
-        if (!isFinite(d) || d <= 0) return;
-        var buffered = 0;
-        for (var i = 0; i < video.buffered.length; i++) {
-          if (video.buffered.start(i) <= 0.1) {
-            buffered = Math.max(buffered, video.buffered.end(i));
-          }
-        }
-        var pct = Math.min(100, Math.round((buffered / d) * 100));
+        if (released) return;
+
+        var vRatio = videoReady ? 1 : getBufferRatio(video);
+        var aRatio = audioReady ? 1 : getBufferRatio(audio);
+        var total = vRatio * 0.5 + aRatio * 0.5;
+
+        if (videoReady && audioReady) total = 1;
+
+        var pct = Math.min(100, Math.round(total * 100));
         progressText.textContent = pct + '%';
       }
 
       video.addEventListener('progress', updateProgress);
       video.addEventListener('loadedmetadata', updateProgress);
-      video.addEventListener('canplaythrough', release);
-      video.addEventListener('error', function () {
-        setSource(sourceIndex + 1);
-      });
+      audio.addEventListener('progress', updateProgress);
+      audio.addEventListener('loadedmetadata', updateProgress);
 
-      setSource(0);
+      // ========== 放行并播放 ==========
+      function tryAudioOnce() {
+        audio.play().catch(function () {});
+        document.removeEventListener('click', tryAudioOnce);
+        document.removeEventListener('touchstart', tryAudioOnce);
+      }
 
+      function release() {
+        if (released) return;
+        released = true;
+
+        loading.classList.add('hide');
+
+        // 视频静音循环
+        video.play().catch(function () {});
+
+        // 音频循环播放；若被浏览器自动播放策略拦截，用户首次点击/触摸时补播
+        audio.currentTime = 0;
+        audio.play().catch(function () {
+          document.addEventListener('click', tryAudioOnce);
+          document.addEventListener('touchstart', tryAudioOnce);
+        });
+      }
+
+      function tryRelease() {
+        if (released) return;
+        if (videoReady && audioReady) {
+          release();
+        }
+      }
+
+      // ========== 启动 ==========
+      setVideoSource(0);
+      setAudioSource(0);
+
+      // 兜底：12 秒后如果音视频都可播，则放行
       setTimeout(function () {
-        if (!released && video.readyState >= 3) release();
-      }, 10000);
+        if (released) return;
+
+        if (video.readyState >= 3) videoReady = true;
+        if (audio.readyState >= 3) audioReady = true;
+
+        updateProgress();
+
+        if (videoReady && audioReady) {
+          release();
+        } else if (Date.now() - startTime > 15000) {
+          if (video.readyState >= 3) videoReady = true;
+          if (audio.readyState >= 3) audioReady = true;
+          if (videoReady && audioReady) {
+            release();
+          }
+        }
+      }, 12000);
     })();
   </script>
 </body>
