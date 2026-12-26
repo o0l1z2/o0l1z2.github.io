@@ -668,7 +668,7 @@
         }
 
         var title = post.title || post.slug;
-        document.title = title + ' - Vi';
+        document.title = title + ' - o0l1z2';
         $articleSlug.textContent = post.slug;
 
         var parts = [];
@@ -714,7 +714,7 @@
         document.body.style.overflow = '';
         $articleBox.innerHTML = '';
         $articleSlug.textContent = '';
-        document.title = 'Vi';
+        document.title = 'o0l1z2';
 
         if (!skipHistory && /^#\/post\//.test(location.hash || '')) {
           history.replaceState(null, '', location.pathname + location.search);
@@ -739,23 +739,30 @@
         closeOverlay(false);
       });
 
-      document.getElementById('bpBackTop').addEventListener('click', function () {
-        if (typeof window.__scrollToHero === 'function') {
-          window.__scrollToHero(600);
-        } else {
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-      });
+      // 已移除底部 bpBackTop，保留空值保护，避免脚本中断
+      var backTopEl = document.getElementById('bpBackTop');
+      if (backTopEl) {
+        backTopEl.addEventListener('click', function () {
+          if (typeof window.__scrollToHero === 'function') {
+            window.__scrollToHero(600);
+          } else {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+        });
+      }
 
-      $floatTop.addEventListener('click', function () {
-        if (typeof window.__scrollToHero === 'function') {
-          window.__scrollToHero(600);
-        } else {
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-      });
+      if ($floatTop) {
+        $floatTop.addEventListener('click', function () {
+          if (typeof window.__scrollToHero === 'function') {
+            window.__scrollToHero(600);
+          } else {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+        });
+      }
 
       function updateFloatButton() {
+        if (!$floatTop) return;
         var heroHeight = document.getElementById('heroStage')
           ? document.getElementById('heroStage').offsetHeight
           : window.innerHeight;
@@ -770,11 +777,13 @@
       window.addEventListener('resize', updateFloatButton);
 
       var searchTimer = null;
-      $search.addEventListener('input', function (e) {
-        state.search = e.target.value.trim();
-        clearTimeout(searchTimer);
-        searchTimer = setTimeout(renderList, 120);
-      });
+      if ($search) {
+        $search.addEventListener('input', function (e) {
+          state.search = e.target.value.trim();
+          clearTimeout(searchTimer);
+          searchTimer = setTimeout(renderList, 120);
+        });
+      }
 
       window.addEventListener('hashchange', handleRoute);
 
