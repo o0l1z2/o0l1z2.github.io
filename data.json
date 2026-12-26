@@ -1,1 +1,23 @@
-{}
+{
+  "version": 1,
+  "updatedAt": "2026-12-26 12:54",
+  "site": {
+    "title": "o0l1z2 的博客"
+  },
+  "posts": [
+    {
+      "slug": "hello-world",
+      "title": "我的第一篇文章",
+      "date": "2026-12-26",
+      "updatedAt": "2026-12-26 12:54",
+      "createdAt": "2026-12-26 12:54",
+      "tags": [
+        "博客"
+      ],
+      "summary": "Hello, world.",
+      "cover": "",
+      "draft": false,
+      "content": "Hello, world."
+    }
+  ]
+}
