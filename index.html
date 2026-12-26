@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <title>o0l1z2</title>
   <meta name="Description" content="Home Page of o0l1z2">
   <meta name="color-scheme" content="dark light">
@@ -18,16 +18,25 @@
       -webkit-tap-highlight-color: transparent;
     }
     html {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      overscroll-behavior: none;
       -webkit-text-size-adjust: 100%;
       text-size-adjust: 100%;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
-      scroll-behavior: smooth;
       transition: background-color .3s ease;
     }
     body {
-      margin: 0;
-      min-height: 100vh;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      overscroll-behavior: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       font: 16px/1.8 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
         "Microsoft YaHei", Helvetica, Arial, sans-serif,
         "Apple Color Emoji", "Segoe UI Emoji";
@@ -119,18 +128,29 @@
 
     /* ========== Headline ========== */
     .vi {
-      margin: 100px auto 0;
+      width: 100%;
       max-width: 780px;
+      margin: 0;
+      padding: 24px 16px;
+      overflow: hidden;
+      touch-action: pan-y;
     }
     @media (max-width: 767px) {
-      .vi { margin-top: 50px; }
+      .vi { padding: 18px 14px; }
+    }
+    @media (max-height: 520px) {
+      .vi { padding: 10px 14px; }
+      .vi h1 { font-size: 28px; }
+      .quote { margin: 14px 16px; }
+      .links { margin-top: 16px; }
+      .location { margin-top: 16px; }
     }
 
     /* ========== Quote ========== */
     .quote {
       position: relative;
       overflow: hidden;
-      margin: 40px 20px;
+      margin: 28px 20px;
     }
     .quote-line {
       display: block;
@@ -153,12 +173,12 @@
     .quote-icon-end { right: 0; }
     .quote-icon-end.animate-slide-in-up { bottom: -10px; }
     .no-js .quote-icon-end.animate-slide-in-up { bottom: 0; }
-    .quote-content { margin: 30px auto 0; }
-    .quote-author { margin: 10px auto 30px; }
+    .quote-content { margin: 20px auto 0; }
+    .quote-author { margin: 10px auto 20px; }
 
     /* ========== Links ========== */
     .links {
-      margin-top: 40px;
+      margin-top: 28px;
       font-size: 14px;
     }
     .links a {
@@ -178,13 +198,18 @@
       display: flex;
       justify-content: center;
       align-items: center;
-      margin-top: 40px;
+      margin-top: 28px;
     }
     .location-icon { font-size: 14px; }
     .location-text { margin-left: 6px; font-size: 13px; }
     .relocating {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 14px;
       opacity: 0;
       font-size: 13px;
+      pointer-events: none;
       transition: all .3s ease;
     }
 
@@ -239,8 +264,6 @@
       <a href="./posts.html" class="animate-slide-in-down">文章</a>
       <a href="mqqapi://card/show_pslcard?src_type=internal&amp;version=1&amp;uin=1879383118&amp;card_type=person&amp;source=qrcode"
          class="animate-slide-in-down">QQ</a>
-      <a href="https://douban.com/people/iissnan" class="animate-slide-in-down">DouBan</a>
-      <a href="https://weibo.com/iissnan" class="animate-slide-in-down">WeiBo</a>
     </div>
     <div class="location">
       <span class="location-icon animate-slide-in-up">
@@ -260,6 +283,11 @@
         location.replace('./posts.html' + location.hash);
         return;
       }
+
+      // 阻止移动端触摸拖动回弹
+      document.addEventListener('touchmove', function (e) {
+        e.preventDefault();
+      }, { passive: false });
 
       $(function () {
         var SLIDE_IN_DOWN = { opacity: 1, top: 0 };
