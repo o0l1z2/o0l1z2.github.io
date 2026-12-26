@@ -1,0 +1,596 @@
+<!doctype html>
+<html lang="zh" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>文章 - o0l1z2</title>
+  <meta name="Description" content="Articles of o0l1z2">
+  <meta name="color-scheme" content="dark light">
+  <script>(function(H){H.className=H.className.replace(/\bno-js\b/,'js')})(document.documentElement)</script>
+  <link rel="stylesheet" type="text/css" href="assets/css/main.css"/>
+</head>
+
+<body class="bp-page-body">
+  <header class="bp-page-topbar">
+    <div class="bp-topbar-inner">
+      <a class="bp-home-link" href="./index.html">← o0l1z2</a>
+      <div class="bp-topbar-actions">
+        <input class="bp-search" id="bpSearch" type="search" placeholder="搜索文章..." aria-label="搜索文章">
+        <a class="bp-admin-link" href="./admin.html">管理后台</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section id="posts" class="blog-posts-section" aria-label="文章列表">
+      <div class="bp-inner">
+        <div class="bp-header">
+          <div>
+            <h2 class="bp-heading">文章</h2>
+            <p class="bp-subtitle" id="bpSubtitle">正在加载 data.json...</p>
+          </div>
+        </div>
+
+        <div class="bp-tag-bar" id="bpTagBar"></div>
+
+        <div class="bp-post-list" id="bpPostList">
+          <div class="bp-loading">正在加载文章...</div>
+        </div>
+
+        <div class="bp-footer-actions">
+          <a class="bp-footer-link" href="./index.html">返回首页</a>
+          <a class="bp-footer-link" href="./admin.html">管理后台</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <button id="bpFloatTop" type="button">↑ 顶部</button>
+
+  <div class="blog-article-overlay" id="articleOverlay" hidden>
+    <div class="bp-article-shell">
+      <div class="bp-article-topbar">
+        <button class="bp-back-btn" id="bpCloseArticle" type="button">← 返回文章列表</button>
+        <span class="bp-article-slug" id="bpArticleSlug"></span>
+      </div>
+      <article class="bp-article-card" id="bpArticleBox"></article>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var state = {
+        posts: [],
+        published: [],
+        activeTag: '',
+        search: ''
+      };
+
+      var $postList = document.getElementById('bpPostList');
+      var $subtitle = document.getElementById('bpSubtitle');
+      var $tagBar = document.getElementById('bpTagBar');
+      var $search = document.getElementById('bpSearch');
+      var $overlay = document.getElementById('articleOverlay');
+      var $articleBox = document.getElementById('bpArticleBox');
+      var $articleSlug = document.getElementById('bpArticleSlug');
+      var $floatTop = document.getElementById('bpFloatTop');
+
+      function escapeHtml(str) {
+        return String(str == null ? '' : str).replace(/[&<>"']/g, function (c) {
+          return ({
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;',
+            "'": '&#39;'
+          })[c];
+        });
+      }
+
+      function safeUrl(url) {
+        var u = String(url || '').trim();
+        if (!u) return '';
+        if (/^(javascript|vbscript):/i.test(u)) return '';
+        if (/^data:/i.test(u) && !/^data:image\//i.test(u)) return '';
+        return u;
+      }
+
+      function resolveAsset(path) {
+        if (!path) return '';
+        var p = String(path).trim();
+        if (/^https?:\/\//i.test(p) || /^data:image\//i.test(p) || p.charAt(0) === '/') return p;
+        return './' + p.replace(/^\.?\//, '');
+      }
+
+      function stripMarkdown(md) {
+        return String(md || '')
+          .replace(/```[\s\S]*?```/g, ' ')
+          .replace(/`([^`]+)`/g, '$1')
+          .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
+          .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+          .replace(/^#{1,6}\s+/gm, '')
+          .replace(/[>*_~\-]+/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+      }
+
+      function readingMinutes(content) {
+        var len = stripMarkdown(content).replace(/\s+/g, '').length;
+        return Math.max(1, Math.ceil(len / 400));
+      }
+
+      function inlineMd(raw) {
+        var tokens = [];
+
+        function addToken(html) {
+          tokens.push(html);
+          return '\u0000T' + (tokens.length - 1) + '\u0000';
+        }
+
+        var s = String(raw || '');
+
+        s = s.replace(/`([^`]+)`/g, function (_, code) {
+          return addToken('<code>' + escapeHtml(code) + '</code>');
+        });
+
+        s = s.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, function (_, alt, url) {
+          var u = safeUrl(url);
+          if (!u) return addToken(escapeHtml(alt));
+          return addToken(
+            '<img src="' + escapeHtml(resolveAsset(u)) +
+            '" alt="' + escapeHtml(alt) + '" loading="lazy">'
+          );
+        });
+
+        s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, function (_, text, url) {
+          var u = safeUrl(url);
+          if (!u) return addToken(escapeHtml(text));
+          return addToken(
+            '<a href="' + escapeHtml(u) +
+            '" target="_blank" rel="noopener noreferrer">' +
+            escapeHtml(text) + '</a>'
+          );
+        });
+
+        s = escapeHtml(s);
+        s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+        s = s.replace(/__([^_]+)__/g, '<strong>$1</strong>');
+        s = s.replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em>$2</em>');
+        s = s.replace(/~~([^~]+)~~/g, '<del>$1</del>');
+        s = s.replace(/\n/g, '<br>');
+
+        s = s.replace(/\u0000T(\d+)\u0000/g, function (_, idx) {
+          return tokens[Number(idx)] || '';
+        });
+
+        return s;
+      }
+
+      function renderTextBlocks(text) {
+        var lines = String(text || '').split('\n');
+        var html = [];
+        var i = 0;
+        var n = lines.length;
+
+        while (i < n) {
+          var line = lines[i];
+
+          if (/^\s*$/.test(line)) {
+            i++;
+            continue;
+          }
+
+          var hm = line.match(/^(#{1,6})\s+(.*)$/);
+          if (hm) {
+            var level = hm[1].length;
+            html.push('<h' + level + '>' + inlineMd(hm[2].trim()) + '</h' + level + '>');
+            i++;
+            continue;
+          }
+
+          if (/^(\s*([-*_])\s*){3,}$/.test(line)) {
+            html.push('<hr>');
+            i++;
+            continue;
+          }
+
+          if (/^\s*>\s?/.test(line)) {
+            var qLines = [];
+            while (i < n && /^\s*>\s?/.test(lines[i])) {
+              qLines.push(lines[i].replace(/^\s*>\s?/, ''));
+              i++;
+            }
+            html.push('<blockquote>' + renderTextBlocks(qLines.join('\n')) + '</blockquote>');
+            continue;
+          }
+
+          if (/^\s*[-*+]\s+/.test(line)) {
+            var ulItems = [];
+            while (i < n && /^\s*[-*+]\s+/.test(lines[i])) {
+              ulItems.push(lines[i].replace(/^\s*[-*+]\s+/, ''));
+              i++;
+            }
+            html.push('<ul>' + ulItems.map(function (it) {
+              return '<li>' + inlineMd(it) + '</li>';
+            }).join('') + '</ul>');
+            continue;
+          }
+
+          if (/^\s*\d+\.\s+/.test(line)) {
+            var olItems = [];
+            while (i < n && /^\s*\d+\.\s+/.test(lines[i])) {
+              olItems.push(lines[i].replace(/^\s*\d+\.\s+/, ''));
+              i++;
+            }
+            html.push('<ol>' + olItems.map(function (it) {
+              return '<li>' + inlineMd(it) + '</li>';
+            }).join('') + '</ol>');
+            continue;
+          }
+
+          var paraLines = [];
+          while (
+            i < n &&
+            !/^\s*$/.test(lines[i]) &&
+            !/^(#{1,6})\s+/.test(lines[i]) &&
+            !/^(\s*([-*_])\s*){3,}$/.test(lines[i]) &&
+            !/^\s*>\s?/.test(lines[i]) &&
+            !/^\s*[-*+]\s+/.test(lines[i]) &&
+            !/^\s*\d+\.\s+/.test(lines[i])
+          ) {
+            paraLines.push(lines[i]);
+            i++;
+          }
+
+          if (paraLines.length) {
+            html.push('<p>' + inlineMd(paraLines.join('\n')) + '</p>');
+          } else {
+            i++;
+          }
+        }
+
+        return html.join('\n');
+      }
+
+      function renderMarkdown(md) {
+        if (!md) return '';
+        var text = String(md).replace(/\r\n?/g, '\n');
+        var parts = [];
+        var codeRe = /```([a-zA-Z0-9_\-]*)\n([\s\S]*?)```/g;
+        var last = 0;
+        var m;
+
+        while ((m = codeRe.exec(text)) !== null) {
+          if (m.index > last) {
+            parts.push({ type: 'text', value: text.slice(last, m.index) });
+          }
+          parts.push({ type: 'code', lang: m[1], value: m[2] });
+          last = codeRe.lastIndex;
+        }
+
+        if (last < text.length) {
+          parts.push({ type: 'text', value: text.slice(last) });
+        }
+
+        return parts.map(function (part) {
+          if (part.type === 'code') {
+            return '<pre><code class="lang-' + escapeHtml(part.lang || '') + '">' +
+              escapeHtml(part.value.replace(/\n$/, '')) +
+              '</code></pre>';
+          }
+          return renderTextBlocks(part.value);
+        }).join('\n');
+      }
+
+      function normalizeData(raw) {
+        var posts = [];
+
+        if (Array.isArray(raw)) {
+          posts = raw;
+        } else if (raw && typeof raw === 'object') {
+          posts = Array.isArray(raw.posts) ? raw.posts : [];
+        }
+
+        return posts
+          .filter(function (p) {
+            return p && typeof p === 'object' && p.slug;
+          })
+          .map(function (p) {
+            return {
+              slug: String(p.slug),
+              title: String(p.title || p.slug),
+              date: String(p.date || ''),
+              updatedAt: String(p.updatedAt || ''),
+              tags: Array.isArray(p.tags) ? p.tags.map(String).filter(Boolean) : [],
+              summary: String(p.summary || ''),
+              cover: String(p.cover || ''),
+              draft: !!p.draft,
+              content: String(p.content || '')
+            };
+          });
+      }
+
+      function loadData() {
+        $postList.innerHTML = '<div class="bp-loading">正在加载文章...</div>';
+
+        fetch('./data.json?t=' + Date.now(), { cache: 'no-store' })
+          .then(function (res) {
+            if (res.status === 404) return { posts: [] };
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return res.json();
+          })
+          .then(function (raw) {
+            state.posts = normalizeData(raw);
+            state.published = state.posts
+              .filter(function (p) { return !p.draft; })
+              .sort(function (a, b) {
+                var da = String(a.date || '');
+                var db = String(b.date || '');
+                if (da !== db) return db.localeCompare(da);
+                return String(b.updatedAt || '').localeCompare(String(a.updatedAt || ''));
+              });
+
+            renderTags();
+            renderList();
+            handleRoute();
+          })
+          .catch(function (err) {
+            $postList.innerHTML =
+              '<div class="bp-error">data.json 加载失败：' + escapeHtml(err.message || err) +
+              '\n请确认仓库根目录存在合法的 data.json，或通过 admin.html 发布文章。</div>';
+            $subtitle.textContent = '加载失败';
+          });
+      }
+
+      function collectTags() {
+        var map = {};
+
+        state.published.forEach(function (p) {
+          (p.tags || []).forEach(function (t) {
+            var name = String(t || '').trim();
+            if (!name) return;
+            map[name] = (map[name] || 0) + 1;
+          });
+        });
+
+        return Object.keys(map)
+          .map(function (k) { return [k, map[k]]; })
+          .sort(function (a, b) {
+            return b[1] - a[1] || a[0].localeCompare(b[0], 'zh-CN');
+          });
+      }
+
+      function renderTags() {
+        $tagBar.innerHTML = '';
+        var tags = collectTags();
+        if (!tags.length) return;
+
+        var allBtn = document.createElement('button');
+        allBtn.className = 'bp-tag-pill' + (state.activeTag === '' ? ' active' : '');
+        allBtn.textContent = '全部 (' + state.published.length + ')';
+        allBtn.onclick = function () {
+          state.activeTag = '';
+          renderTags();
+          renderList();
+        };
+        $tagBar.appendChild(allBtn);
+
+        tags.forEach(function (item) {
+          var tag = item[0];
+          var count = item[1];
+          var btn = document.createElement('button');
+          btn.className = 'bp-tag-pill' + (state.activeTag === tag ? ' active' : '');
+          btn.textContent = tag + ' (' + count + ')';
+          btn.onclick = function () {
+            state.activeTag = state.activeTag === tag ? '' : tag;
+            renderTags();
+            renderList();
+          };
+          $tagBar.appendChild(btn);
+        });
+      }
+
+      function filteredPosts() {
+        var q = state.search.trim().toLowerCase();
+
+        return state.published.filter(function (p) {
+          if (state.activeTag && (p.tags || []).indexOf(state.activeTag) === -1) {
+            return false;
+          }
+          if (!q) return true;
+          var hay = [p.title, p.summary, p.slug].concat(p.tags || []).join(' ').toLowerCase();
+          return hay.indexOf(q) !== -1;
+        });
+      }
+
+      function renderList() {
+        $postList.innerHTML = '';
+        var total = state.published.length;
+        var posts = filteredPosts();
+
+        $subtitle.textContent = total
+          ? ('共 ' + total + ' 篇文章' +
+             (state.activeTag ? ' · 标签：' + state.activeTag : '') +
+             (state.search ? ' · 搜索：' + state.search : ''))
+          : '还没有发布文章';
+
+        if (!total) {
+          $postList.innerHTML =
+            '<div class="bp-empty">还没有文章。<br>打开 <a href="./admin.html">admin.html</a> 输入密钥登录并发布第一篇文章。</div>';
+          return;
+        }
+
+        if (!posts.length) {
+          $postList.innerHTML = '<div class="bp-empty">没有符合条件的文章。</div>';
+          return;
+        }
+
+        posts.forEach(function (p) {
+          var card = document.createElement('article');
+          card.className = 'bp-post-card';
+          card.onclick = function () {
+            location.hash = '#/post/' + encodeURIComponent(p.slug);
+          };
+
+          var summary = p.summary || stripMarkdown(p.content).slice(0, 140) || '点击阅读全文';
+
+          var tagsHtml = (p.tags && p.tags.length)
+            ? '<div class="bp-post-tags">' +
+                p.tags.map(function (t) {
+                  return '<span class="bp-mini-tag">' + escapeHtml(t) + '</span>';
+                }).join('') +
+              '</div>'
+            : '';
+
+          var coverHtml = p.cover
+            ? '<img class="bp-post-cover" src="' + escapeHtml(resolveAsset(p.cover)) +
+              '" alt="' + escapeHtml(p.title) + '" loading="lazy" onerror="this.remove()">'
+            : '';
+
+          card.innerHTML =
+            '<div class="bp-post-main">' +
+              '<div class="bp-post-meta">' +
+                (p.date ? '<span>' + escapeHtml(p.date) + '</span>' : '') +
+                (p.updatedAt && p.updatedAt !== p.date
+                  ? '<span class="bp-dot">·</span><span>更新 ' + escapeHtml(p.updatedAt) + '</span>'
+                  : '') +
+                '<span class="bp-dot">·</span><span>' + readingMinutes(p.content) + ' 分钟阅读</span>' +
+              '</div>' +
+              '<h3 class="bp-post-title">' + escapeHtml(p.title) + '</h3>' +
+              '<p class="bp-post-summary">' + escapeHtml(summary) + '</p>' +
+              tagsHtml +
+            '</div>' +
+            coverHtml;
+
+          $postList.appendChild(card);
+        });
+      }
+
+      function openOverlay(slug) {
+        var post = null;
+
+        for (var i = 0; i < state.posts.length; i++) {
+          if (state.posts[i].slug === slug) {
+            post = state.posts[i];
+            break;
+          }
+        }
+
+        $overlay.hidden = false;
+        $overlay.scrollTop = 0;
+        document.body.style.overflow = 'hidden';
+
+        if (!post) {
+          $articleSlug.textContent = '';
+          $articleBox.innerHTML =
+            '<div class="bp-error">文章不存在：' + escapeHtml(slug) +
+            '\n可能尚未发布、已被删除，或只存在于草稿中。</div>';
+          return;
+        }
+
+        var title = post.title || post.slug;
+        document.title = title + ' - o0l1z2';
+        $articleSlug.textContent = post.slug;
+
+        var parts = [];
+
+        if (post.draft) {
+          parts.push('<div class="bp-draft-banner">草稿预览：该文章尚未发布到公开列表。</div>');
+        }
+
+        parts.push('<h1>' + escapeHtml(title) + '</h1>');
+
+        var meta = [];
+        if (post.date) meta.push('<span>' + escapeHtml(post.date) + '</span>');
+        if (post.updatedAt && post.updatedAt !== post.date) {
+          meta.push('<span class="bp-dot">·</span><span>更新 ' + escapeHtml(post.updatedAt) + '</span>');
+        }
+        meta.push('<span class="bp-dot">·</span><span>' + readingMinutes(post.content) + ' 分钟阅读</span>');
+        parts.push('<div class="bp-article-meta">' + meta.join('') + '</div>');
+
+        if (post.tags && post.tags.length) {
+          parts.push(
+            '<div class="bp-article-tags">' +
+              post.tags.map(function (t) {
+                return '<span class="bp-mini-tag">' + escapeHtml(t) + '</span>';
+              }).join('') +
+            '</div>'
+          );
+        }
+
+        if (post.cover) {
+          parts.push(
+            '<img class="bp-article-cover" src="' + escapeHtml(resolveAsset(post.cover)) +
+            '" alt="' + escapeHtml(title) + '" onerror="this.remove()">'
+          );
+        }
+
+        parts.push('<div class="bp-markdown-body">' + renderMarkdown(post.content) + '</div>');
+
+        $articleBox.innerHTML = parts.join('\n');
+      }
+
+      function closeOverlay(skipHistory) {
+        $overlay.hidden = true;
+        document.body.style.overflow = '';
+        $articleBox.innerHTML = '';
+        $articleSlug.textContent = '';
+        document.title = '文章 - o0l1z2';
+
+        if (!skipHistory && /^#\/post\//.test(location.hash || '')) {
+          history.replaceState(null, '', location.pathname + location.search);
+        }
+      }
+
+      function handleRoute() {
+        var hash = location.hash || '';
+        var m = hash.match(/^#\/post\/(.+)$/);
+
+        if (m) {
+          openOverlay(decodeURIComponent(m[1]));
+        } else {
+          closeOverlay(true);
+        }
+      }
+
+      document.getElementById('bpCloseArticle').addEventListener('click', function () {
+        closeOverlay(false);
+      });
+
+      if ($floatTop) {
+        $floatTop.addEventListener('click', function () {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      }
+
+      function updateFloatButton() {
+        if (!$floatTop) return;
+        if (window.pageYOffset > 320) {
+          $floatTop.classList.add('show');
+        } else {
+          $floatTop.classList.remove('show');
+        }
+      }
+
+      window.addEventListener('scroll', updateFloatButton, { passive: true });
+
+      var searchTimer = null;
+      if ($search) {
+        $search.addEventListener('input', function (e) {
+          state.search = e.target.value.trim();
+          clearTimeout(searchTimer);
+          searchTimer = setTimeout(renderList, 120);
+        });
+      }
+
+      window.addEventListener('hashchange', handleRoute);
+
+      loadData();
+      updateFloatButton();
+    })();
+  </script>
+</body>
+</html>

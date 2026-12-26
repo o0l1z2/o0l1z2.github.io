@@ -132,7 +132,6 @@ fieldset {
 }
 
 [class^="icon-"], [class*=" icon-"] {
-  /* use !important to prevent issues with browser extensions that change fonts */
   font-family: 'icomoon' !important;
   speak: none;
   font-style: normal;
@@ -141,7 +140,6 @@ fieldset {
   text-transform: none;
   line-height: 1;
 
-  /* Better Font Rendering =========== */
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -194,6 +192,7 @@ fieldset {
 .vi {
   margin: 100px auto 0;
   max-width: 780px;
+  padding-bottom: 60px;
 }
 
 @media (max-width: 767px) {
@@ -324,43 +323,9 @@ a { color: #333; }
 /* Blog Extensions                                   */
 /* ================================================= */
 
-html, body {
-  display: block;
-  width: 100%;
-  height: auto;
-  min-height: 100%;
-  overflow-x: hidden;
-  overflow-y: auto;
-}
-
-button, input {
-  font-family: inherit;
-}
-
-/* 首屏严格占满一屏，避免与文章列表同屏出现 */
-#heroStage.vi {
-  position: relative;
-  width: 100%;
-  height: 100vh;
-  height: 100dvh;
-  min-height: 100vh;
-  min-height: 100dvh;
-  max-width: none;
-  margin: 0;
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-}
-
-/* 底部下滑提示 */
+/* 首页提示链接 */
 .bp-scroll-hint {
-  position: absolute;
-  left: 50%;
-  bottom: 26px;
-  transform: translate(-50%, 8px);
+  margin: 32px auto 0;
   display: inline-flex;
   flex-direction: column;
   align-items: center;
@@ -371,24 +336,28 @@ button, input {
   line-height: 1.4;
   cursor: pointer;
   user-select: none;
+  text-decoration: none;
   opacity: 0;
+  transform: translateY(6px);
   pointer-events: none;
   transition: opacity .55s ease, transform .55s ease, color .2s ease;
-  z-index: 5;
   background: transparent;
   border: none;
   padding: 6px 12px;
 }
 
-.bp-scroll-hint.show {
+.bp-scroll-hint.show,
+.no-js .bp-scroll-hint {
   opacity: .8;
-  transform: translate(-50%, 0);
+  transform: translateY(0);
   pointer-events: auto;
 }
 
-.bp-scroll-hint.show:hover {
+.bp-scroll-hint.show:hover,
+.no-js .bp-scroll-hint:hover {
   opacity: 1;
   color: #333;
+  text-decoration: none;
 }
 
 .bp-scroll-hint-arrow {
@@ -404,16 +373,13 @@ button, input {
 }
 
 @media (prefers-color-scheme: dark) {
-  .bp-scroll-hint {
-    color: #6C7486;
-  }
-  .bp-scroll-hint.show:hover {
-    color: #E4ECFA;
-  }
+  .bp-scroll-hint { color: #6C7486; }
+  .bp-scroll-hint.show:hover,
+  .no-js .bp-scroll-hint:hover { color: #E4ECFA; }
 }
 
-/* 文章列表 & 详情变量（与原主题配色统一） */
-#posts,
+/* 独立文章页变量 */
+body.bp-page-body,
 #articleOverlay {
   --bp-bg: #ffffff;
   --bp-card: #ffffff;
@@ -425,14 +391,18 @@ button, input {
   --bp-link: #222222;
   --bp-code-bg: #1e1e1e;
   --bp-code-text: #f1f1f1;
-  box-sizing: border-box;
-  color: var(--bp-text);
-  text-align: left;
   color-scheme: light;
 }
 
+body.bp-page-body {
+  background: var(--bp-bg);
+  color: var(--bp-text);
+  text-align: left;
+  min-height: 100vh;
+}
+
 @media (prefers-color-scheme: dark) {
-  #posts,
+  body.bp-page-body,
   #articleOverlay {
     --bp-bg: #121621;
     --bp-card: #171c2a;
@@ -448,20 +418,80 @@ button, input {
   }
 }
 
-#posts *,
-#articleOverlay * {
-  box-sizing: border-box;
+/* 文章页顶部导航 */
+.bp-page-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 80;
+  background: color-mix(in srgb, var(--bp-bg) 88%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--bp-border);
 }
 
-/* 文章列表：正常文档流，紧接首屏下方 */
+.bp-topbar-inner {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 12px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.bp-home-link {
+  color: var(--bp-heading);
+  font-size: 15px;
+  font-weight: 600;
+  border-bottom: 1px solid transparent;
+  transition: border-color .2s;
+}
+
+.bp-home-link:hover {
+  border-color: var(--bp-muted);
+}
+
+.bp-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.bp-admin-link {
+  color: var(--bp-muted);
+  font-size: 12.5px;
+  border-bottom: 1px solid transparent;
+}
+
+.bp-admin-link:hover {
+  color: var(--bp-heading);
+  border-color: var(--bp-muted);
+}
+
+.bp-search {
+  background: var(--bp-card);
+  border: 1px solid var(--bp-border);
+  color: var(--bp-text);
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-size: 13px;
+  outline: none;
+  width: 200px;
+}
+
+.bp-search:focus {
+  border-color: var(--bp-heading);
+}
+
+/* 文章列表 */
 .blog-posts-section {
   position: relative;
   width: 100%;
-  min-height: 100vh;
-  min-height: 100dvh;
+  min-height: calc(100vh - 58px);
   background: var(--bp-bg);
-  border-top: 1px solid var(--bp-border);
-  padding: 46px 18px 72px;
+  padding: 28px 18px 64px;
 }
 
 .bp-inner {
@@ -491,27 +521,6 @@ button, input {
   margin: 6px 0 0;
   color: var(--bp-muted);
   font-size: 13px;
-}
-
-.bp-tools {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.bp-search {
-  background: var(--bp-card);
-  border: 1px solid var(--bp-border);
-  color: var(--bp-text);
-  border-radius: 999px;
-  padding: 7px 14px;
-  font-size: 13px;
-  outline: none;
-  width: 200px;
-}
-
-.bp-search:focus {
-  border-color: var(--bp-heading);
 }
 
 .bp-tag-bar {
@@ -574,9 +583,7 @@ button, input {
   }
 }
 
-.bp-post-main {
-  min-width: 0;
-}
+.bp-post-main { min-width: 0; }
 
 .bp-post-meta {
   display: flex;
@@ -588,9 +595,7 @@ button, input {
   margin-bottom: 6px;
 }
 
-.bp-dot {
-  opacity: .45;
-}
+.bp-dot { opacity: .45; }
 
 .bp-post-title {
   margin: 0 0 6px;
@@ -696,7 +701,7 @@ button, input {
   border-color: var(--bp-muted);
 }
 
-/* 悬浮回到顶部按钮 */
+/* 回到顶部按钮 */
 #bpFloatTop {
   position: fixed;
   right: 16px;
@@ -735,6 +740,7 @@ button, input {
   -webkit-overflow-scrolling: touch;
   padding: 24px 16px 60px;
   background: var(--bp-bg);
+  text-align: left;
 }
 
 .blog-article-overlay[hidden] {
@@ -890,7 +896,6 @@ button, input {
 
 .bp-markdown-body blockquote p { margin: .4em 0; }
 
-/* 恢复被全局 ul, ol reset 掉的列表样式 */
 .bp-markdown-body ul {
   list-style: disc;
   padding-left: 1.4em;
@@ -940,8 +945,12 @@ button, input {
 }
 
 @media (max-width: 600px) {
+  .bp-topbar-inner {
+    padding: 10px 14px;
+  }
+
   .blog-posts-section {
-    padding: 32px 14px 64px;
+    padding: 22px 14px 56px;
   }
 
   .bp-post-card {
