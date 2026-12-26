@@ -8,7 +8,7 @@
   <meta name="Description" content="Home Page of o0l1z2">
   <meta name="color-scheme" content="dark light">
   <script>(function(H){H.className=H.className.replace(/\bno-js\b/,'js')})(document.documentElement)</script>
-  <link rel="stylesheet" type="text/css" href="assets/css/main.css"/>
+  <link rel="stylesheet" type="text/css" href="assets/css/main.css?v=4"/>
 </head>
 
 <body>
@@ -31,6 +31,8 @@
       <a href="./posts.html" class="animate-slide-in-down">文章</a>
       <a href="mqqapi://card/show_pslcard?src_type=internal&amp;version=1&amp;uin=1879383118&amp;card_type=person&amp;source=qrcode"
          class="animate-slide-in-down">QQ</a>
+      <a href="https://douban.com/people/iissnan" class="animate-slide-in-down">DouBan</a>
+      <a href="https://weibo.com/iissnan" class="animate-slide-in-down">WeiBo</a>
     </div>
     <div class="location">
       <span class="location-icon animate-slide-in-up">
@@ -46,7 +48,6 @@
   <script src="assets/vendors/jquery-3.3.1.min.js"></script>
   <script>
     (function () {
-      // 兼容旧的文章详情链接，例如 index.html#/post/xxx
       if (/^#\/post\//.test(location.hash || '')) {
         location.replace('./posts.html' + location.hash);
         return;

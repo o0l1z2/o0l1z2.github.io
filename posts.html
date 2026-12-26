@@ -8,50 +8,43 @@
   <meta name="Description" content="Articles of o0l1z2">
   <meta name="color-scheme" content="dark light">
   <script>(function(H){H.className=H.className.replace(/\bno-js\b/,'js')})(document.documentElement)</script>
-  <link rel="stylesheet" type="text/css" href="assets/css/main.css"/>
+  <link rel="stylesheet" type="text/css" href="assets/css/main.css?v=4"/>
 </head>
 
 <body class="bp-page-body">
-  <header class="bp-page-topbar">
-    <div class="bp-topbar-inner">
-      <a class="bp-home-link" href="./index.html">← o0l1z2</a>
-      <div class="bp-topbar-actions">
-        <input class="bp-search" id="bpSearch" type="search" placeholder="搜索文章..." aria-label="搜索文章">
-        <a class="bp-admin-link" href="./admin.html">管理后台</a>
+  <!-- 文章列表，结构与之前的 #posts 保持一致 -->
+  <section id="posts" class="blog-posts-section" aria-label="文章列表">
+    <div class="bp-inner">
+      <div class="bp-header">
+        <div>
+          <h2 class="bp-heading">文章</h2>
+          <p class="bp-subtitle" id="bpSubtitle">正在加载 data.json...</p>
+        </div>
+        <div class="bp-tools">
+          <input class="bp-search" id="bpSearch" type="search" placeholder="搜索文章..." aria-label="搜索文章">
+        </div>
+      </div>
+
+      <div class="bp-tag-bar" id="bpTagBar"></div>
+
+      <div class="bp-post-list" id="bpPostList">
+        <div class="bp-loading">正在加载文章...</div>
+      </div>
+
+      <div class="bp-footer-actions">
+        <a class="bp-footer-link" href="./index.html">返回首页</a>
+        <a class="bp-footer-link" href="./admin.html">管理后台</a>
       </div>
     </div>
-  </header>
-
-  <main>
-    <section id="posts" class="blog-posts-section" aria-label="文章列表">
-      <div class="bp-inner">
-        <div class="bp-header">
-          <div>
-            <h2 class="bp-heading">文章</h2>
-            <p class="bp-subtitle" id="bpSubtitle">正在加载 data.json...</p>
-          </div>
-        </div>
-
-        <div class="bp-tag-bar" id="bpTagBar"></div>
-
-        <div class="bp-post-list" id="bpPostList">
-          <div class="bp-loading">正在加载文章...</div>
-        </div>
-
-        <div class="bp-footer-actions">
-          <a class="bp-footer-link" href="./index.html">返回首页</a>
-          <a class="bp-footer-link" href="./admin.html">管理后台</a>
-        </div>
-      </div>
-    </section>
-  </main>
+  </section>
 
   <button id="bpFloatTop" type="button">↑ 顶部</button>
 
+  <!-- 文章详情 -->
   <div class="blog-article-overlay" id="articleOverlay" hidden>
     <div class="bp-article-shell">
       <div class="bp-article-topbar">
-        <button class="bp-back-btn" id="bpCloseArticle" type="button">← 返回文章列表</button>
+        <button class="bp-back-btn" id="bpCloseArticle" type="button">返回文章列表</button>
         <span class="bp-article-slug" id="bpArticleSlug"></span>
       </div>
       <article class="bp-article-card" id="bpArticleBox"></article>
