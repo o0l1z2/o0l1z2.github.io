@@ -1,315 +1,648 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="description" content="顶部自适应视频循环播放，音频与视频加载完成后进入并播放。">
-  <meta name="theme-color" content="#a5000a">
-  <title>纪念伟大的领袖和导师毛泽东同志诞辰一百三十三周年</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>我的博客</title>
+  <meta name="description" content="GitHub Pages 静态博客" />
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3/dist/purify.min.js"></script>
   <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body { height: 100%; }
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-soft: #dbeafe;
+      --code-bg: #0f172a;
+      --code-text: #e2e8f0;
+      --shadow: 0 4px 18px rgba(15, 23, 42, .06);
+    }
+    html[data-theme="dark"] {
+      --bg: #0b1220;
+      --card: #111827;
+      --text: #e5e7eb;
+      --muted: #94a3b8;
+      --border: #263247;
+      --primary: #60a5fa;
+      --primary-soft: #1e3a8a;
+      --code-bg: #020617;
+      --code-text: #e2e8f0;
+      --shadow: 0 4px 18px rgba(0, 0, 0, .35);
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html, body { margin: 0; padding: 0; }
     body {
-      background: #a5000a;
-      color: #ffffff;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
-      overflow-x: hidden;
-    }
-
-    /* ========== 全屏加载遮罩：红底白字宋体 ========== */
-    .loading {
-      position: fixed;
-      inset: 0;
-      z-index: 10;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 14px;
-      background: #a5000a;
-      color: #ffffff;
-      font-family: "SimSun", "Songti SC", "STSong", "Noto Serif SC", serif;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+      line-height: 1.75;
       font-size: 16px;
-      letter-spacing: .12em;
-      transition: opacity .35s ease, visibility .35s ease;
+      min-height: 100vh;
     }
-    .loading.hide { opacity: 0; visibility: hidden; pointer-events: none; }
-    .spinner {
-      width: 28px; height: 28px; border-radius: 50%;
-      border: 2px solid rgba(255,255,255,.3);
-      border-top-color: #ffffff;
-      animation: spin .8s linear infinite;
-    }
-    @keyframes spin { to { transform: rotate(360deg); } }
-    .loading.error .spinner { display: none; }
-    .loading.error #loadingText { color: #ffffff; }
-    .progress-text {
-      font-size: 14px;
-      color: #ffffff;
-      font-family: "SimSun", "Songti SC", "STSong", "Noto Serif SC", serif;
-      letter-spacing: .08em;
-    }
+    a { color: var(--primary); text-decoration: none; }
+    a:hover { text-decoration: underline; }
 
-    /* ========== 顶部视频区：自适应比例 ========== */
-    .hero {
-      width: 100%;
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .header-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 12px 16px;
       display: flex;
-      justify-content: center;
-      background: #000;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
     }
-    .video-wrap {
-      position: relative;
+    .brand {
+      font-weight: 800;
+      font-size: 18px;
+      cursor: pointer;
+      color: var(--text);
+    }
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .search-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 14px;
+      outline: none;
+      width: 210px;
+      max-width: 48vw;
+    }
+    .search-box:focus { border-color: var(--primary); }
+    .icon-btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 999px;
+      width: 36px;
+      height: 36px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 24px 16px 60px;
+    }
+    .hero h1 { margin: 0 0 6px; font-size: 26px; line-height: 1.3; }
+    .hero p { margin: 0; color: var(--muted); font-size: 14px; }
+
+    .tag-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 16px 0 22px;
+    }
+    .tag-pill {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .tag-pill:hover { border-color: var(--primary); color: var(--primary); }
+    .tag-pill.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+    .post-list { display: grid; gap: 16px; }
+    .post-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      transition: transform .15s, border-color .15s;
+    }
+    .post-card:hover { transform: translateY(-2px); border-color: var(--primary); }
+    .post-card h2 { margin: 0 0 8px; font-size: 20px; line-height: 1.35; }
+    .post-meta {
+      color: var(--muted);
+      font-size: 13px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .dot { opacity: .5; }
+    .post-summary { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.7; }
+    .card-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+    .mini-tag {
+      font-size: 12px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-radius: 999px;
+      padding: 2px 9px;
+    }
+    .cover-thumb {
       width: 100%;
-      max-width: 1240px;
-      min-height: 200px;
-      background: #000;
-      overflow: hidden;
-    }
-    .video-wrap video {
+      max-height: 220px;
+      object-fit: cover;
+      border-radius: 10px;
+      margin-bottom: 12px;
       display: block;
-      width: 100%;
-      height: auto;
-      object-fit: contain;
-      object-position: center center;
-      background: #000;
     }
 
-    /* ========== 视频下方：开屏同款红底，白色超粗标题 ========== */
-    .content {
-      min-height: 60vh;
-      padding: 44px 20px;
-      background: #a5000a;
-      color: #ffffff;
+    .empty, .loading, .error-box {
       text-align: center;
+      padding: 40px 16px;
+      color: var(--muted);
+      background: var(--card);
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+      font-size: 14px;
+    }
+    .error-box {
+      color: #b91c1c;
+      border-color: #fecaca;
+      background: #fef2f2;
+      text-align: left;
+      white-space: pre-wrap;
+    }
+    html[data-theme="dark"] .error-box {
+      color: #fecaca;
+      border-color: #7f1d1d;
+      background: #450a0a;
     }
 
-    .main-title {
-      font-family: "SimSun", "Songti SC", "STSong", "Noto Serif SC", serif;
-      font-weight: 900;
-      font-size: clamp(1.6rem, 4.5vw, 2.4rem);
-      line-height: 1.2;
-      letter-spacing: .12em;
-      color: #ffffff;
+    .article {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+    .back-btn {
+      display: inline-block;
       margin-bottom: 16px;
-
-      -webkit-text-stroke: 1.2px #ffffff;
-      paint-order: stroke fill;
-      text-shadow:
-        0.5px 0 0 #ffffff,
-       -0.5px 0 0 #ffffff,
-        0 0.5px 0 #ffffff,
-        0 -0.5px 0 #ffffff;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .article h1 { margin: 0 0 10px; font-size: 28px; line-height: 1.35; }
+    .article-cover {
+      width: 100%;
+      max-height: 380px;
+      object-fit: cover;
+      border-radius: 12px;
+      margin: 16px 0;
+      display: block;
+    }
+    .draft-banner {
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fcd34d;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+      margin-bottom: 14px;
+    }
+    html[data-theme="dark"] .draft-banner {
+      background: #451a03;
+      color: #fde68a;
+      border-color: #78350f;
     }
 
-    #bgAudio { display: none; }
-
-    @media (max-width: 767px) {
-      .video-wrap { max-width: 100%; }
-      .main-title { -webkit-text-stroke-width: 1px; }
+    .markdown-body { font-size: 16px; line-height: 1.85; word-break: break-word; }
+    .markdown-body h1, .markdown-body h2, .markdown-body h3, .markdown-body h4 {
+      line-height: 1.35;
+      margin: 1.4em 0 .6em;
+    }
+    .markdown-body h2 { font-size: 22px; }
+    .markdown-body h3 { font-size: 18px; }
+    .markdown-body p { margin: .9em 0; }
+    .markdown-body img { max-width: 100%; border-radius: 10px; display: block; margin: 14px auto; }
+    .markdown-body blockquote {
+      margin: 1em 0;
+      padding: 8px 14px;
+      border-left: 4px solid var(--primary);
+      background: color-mix(in srgb, var(--primary) 8%, transparent);
+      color: var(--muted);
+      border-radius: 0 8px 8px 0;
+    }
+    .markdown-body pre {
+      background: var(--code-bg);
+      color: var(--code-text);
+      padding: 14px;
+      border-radius: 10px;
+      overflow: auto;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+    .markdown-body code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: .92em;
+    }
+    .markdown-body :not(pre) > code {
+      background: color-mix(in srgb, var(--primary) 10%, transparent);
+      color: var(--primary);
+      padding: 2px 5px;
+      border-radius: 5px;
+    }
+    .markdown-body table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1em 0;
+      font-size: 14px;
+    }
+    .markdown-body th, .markdown-body td {
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      text-align: left;
     }
 
-    @media (prefers-reduced-motion: reduce) {
-      .spinner { animation-duration: 0s; }
-      .loading { transition-duration: .01ms; }
+    .site-footer {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 16px 30px;
+      color: var(--muted);
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    @media (max-width: 640px) {
+      .container { padding: 16px 12px 40px; }
+      .article { padding: 18px 14px; }
+      .article h1 { font-size: 23px; }
+      .hero h1 { font-size: 22px; }
+      .post-card { padding: 15px; }
+      .post-card h2 { font-size: 18px; }
+      .search-box { width: 150px; }
     }
   </style>
 </head>
 <body>
 
-  <!-- 全屏加载遮罩 -->
-  <div class="loading" id="loading" role="status" aria-live="polite">
-    <div class="spinner" aria-hidden="true"></div>
-    <span id="loadingText">加载中</span>
-    <span class="progress-text" id="progressText">0%</span>
+<header class="site-header">
+  <div class="header-inner">
+    <div class="brand" id="brandBtn">o0l1z2 的博客</div>
+    <div class="header-actions">
+      <input class="search-box" id="searchInput" placeholder="搜索文章..." />
+      <button class="icon-btn" id="themeBtn" title="切换主题">◐</button>
+    </div>
   </div>
+</header>
 
-  <!-- 顶部视频 -->
-  <section class="hero">
-    <div class="video-wrap">
-      <video id="introVideo"
-             muted
-             loop
-             playsinline
-             preload="auto"></video>
+<main class="container">
+  <section id="listView">
+    <div class="hero">
+      <h1>最新文章</h1>
+      <p id="listSubtitle">正在加载 data.json...</p>
+    </div>
+    <div class="tag-bar" id="tagBar"></div>
+    <div class="post-list" id="postList">
+      <div class="loading">正在加载文章...</div>
     </div>
   </section>
 
-  <!-- 视频下方标题 -->
-  <section class="content">
-    <h1 class="main-title">纪念伟大的领袖和导师毛泽东同志诞辰一百三十三周年</h1>
+  <section id="articleView" hidden>
+    <button class="back-btn" id="backBtn">← 返回文章列表</button>
+    <article class="article" id="articleBox">
+      <div class="loading">正在加载文章...</div>
+    </article>
   </section>
+</main>
 
-  <!-- 背景音频：循环播放 -->
-  <audio id="bgAudio" preload="auto" loop></audio>
+<footer class="site-footer">
+  <span>© <span id="year"></span> o0l1z2 · GitHub Pages</span>
+  <a href="./admin.html">管理后台</a>
+</footer>
 
-  <script>
-    (function () {
-      var video = document.getElementById('introVideo');
-      var audio = document.getElementById('bgAudio');
-      var loading = document.getElementById('loading');
-      var loadingText = document.getElementById('loadingText');
-      var progressText = document.getElementById('progressText');
+<script>
+  const state = {
+    data: { posts: [] },
+    published: [],
+    activeTag: '',
+    search: '',
+  };
 
-      var released = false;
-      var videoReady = false;
-      var audioReady = false;
-      var startTime = Date.now();
+  const $ = id => document.getElementById(id);
+  $('year').textContent = new Date().getFullYear();
 
-      // ========== 资源地址 ==========
-      var VIDEO_PATH = 'o0l1z2/o0l1z2.github.io/main/mmexport1794315679498.mp4';
-      var VIDEO_RAW  = 'https://raw.githubusercontent.com/' + VIDEO_PATH;
+  /* 主题 */
+  function initTheme() {
+    const saved = localStorage.getItem('blog_theme');
+    const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const theme = saved || (prefersDark ? 'dark' : 'light');
+    document.documentElement.dataset.theme = theme;
+    $('themeBtn').textContent = theme === 'dark' ? '☀' : '◐';
+  }
+  $('themeBtn').addEventListener('click', () => {
+    const cur = document.documentElement.dataset.theme;
+    const next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next;
+    localStorage.setItem('blog_theme', next);
+    $('themeBtn').textContent = next === 'dark' ? '☀' : '◐';
+  });
 
-      var AUDIO_PATH = 'o0l1z2/o0l1z2.github.io/main/audio.mp3';
-      var AUDIO_RAW  = 'https://raw.githubusercontent.com/' + AUDIO_PATH;
+  function escapeHtml(s) {
+    return String(s ?? '').replace(/[&<>"']/g, c => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+  }
 
-      // ========== 多节点 fallback ==========
-      var nodes = [
-        'https://cdn.gh-proxy.org/',
-        'https://v4.gh-proxy.org/',
-        'https://hk.gh-proxy.org/',
-        'https://edgeone.gh-proxy.org/'
-      ];
+  function renderMarkdown(md) {
+    if (!md) return '';
+    if (window.marked && window.DOMPurify) {
+      try {
+        const html = window.marked.parse(md, { breaks: true, gfm: true });
+        return window.DOMPurify.sanitize(html, { USE_PROFILES: { html: true } });
+      } catch (_) {}
+    }
+    return `<p>${escapeHtml(md).replace(/\n/g, '<br>')}</p>`;
+  }
 
-      var videoSources = nodes.map(function (n) { return n + VIDEO_RAW; });
-      var audioSources = nodes.map(function (n) { return n + AUDIO_RAW; });
+  function resolveAsset(path) {
+    if (!path) return '';
+    const p = String(path).trim();
+    if (/^https?:\/\//i.test(p) || p.startsWith('data:') || p.startsWith('/')) return p;
+    return './' + p.replace(/^\.?\//, '');
+  }
 
-      var videoIndex = 0;
-      var audioIndex = 0;
+  function normalizeData(raw) {
+    let posts = [];
+    let site = null;
+    if (Array.isArray(raw)) posts = raw;
+    else if (raw && typeof raw === 'object') {
+      posts = Array.isArray(raw.posts) ? raw.posts : [];
+      site = raw.site || null;
+    }
+    posts = posts
+      .filter(p => p && typeof p === 'object' && p.slug)
+      .map(p => ({
+        slug: String(p.slug),
+        title: String(p.title || p.slug),
+        date: String(p.date || ''),
+        updatedAt: String(p.updatedAt || ''),
+        tags: Array.isArray(p.tags) ? p.tags.map(String).filter(Boolean) : [],
+        summary: String(p.summary || ''),
+        cover: String(p.cover || ''),
+        draft: !!p.draft,
+        content: String(p.content || ''),
+      }));
+    return { site: site || { title: 'o0l1z2 的博客' }, posts };
+  }
 
-      function showError(msg) {
-        loading.classList.add('error');
-        loadingText.textContent = msg;
-        progressText.textContent = '';
+  async function loadData() {
+    const listEl = $('postList');
+    listEl.innerHTML = '<div class="loading">正在加载文章...</div>';
+
+    try {
+      const res = await fetch(`./data.json?t=${Date.now()}`, { cache: 'no-store' });
+      if (res.status === 404) {
+        state.data = { site: { title: 'o0l1z2 的博客' }, posts: [] };
+        state.published = [];
+        renderList();
+        return;
       }
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
-      // ========== 视频加载 ==========
-      function setVideoSource(i) {
-        if (i >= videoSources.length) {
-          showError('视频加载失败，请刷新重试');
-          return;
-        }
-        videoIndex = i;
-        video.src = videoSources[i];
-        video.load();
-      }
-
-      video.addEventListener('error', function () {
-        setVideoSource(videoIndex + 1);
-      });
-
-      video.addEventListener('canplaythrough', function () {
-        videoReady = true;
-        updateProgress();
-        tryRelease();
-      });
-
-      // ========== 音频加载 ==========
-      function setAudioSource(i) {
-        if (i >= audioSources.length) {
-          showError('音频加载失败，请刷新重试');
-          return;
-        }
-        audioIndex = i;
-        audio.src = audioSources[i];
-        audio.load();
-      }
-
-      audio.addEventListener('error', function () {
-        setAudioSource(audioIndex + 1);
-      });
-
-      audio.addEventListener('canplaythrough', function () {
-        audioReady = true;
-        updateProgress();
-        tryRelease();
-      });
-
-      // ========== 进度 ==========
-      function getBufferRatio(el) {
-        var d = el.duration;
-        if (!isFinite(d) || d <= 0) return 0;
-        var buffered = 0;
-        for (var i = 0; i < el.buffered.length; i++) {
-          if (el.buffered.start(i) <= 0.1) {
-            buffered = Math.max(buffered, el.buffered.end(i));
-          }
-        }
-        return Math.min(1, buffered / d);
-      }
-
-      function updateProgress() {
-        if (released) return;
-
-        var vRatio = videoReady ? 1 : getBufferRatio(video);
-        var aRatio = audioReady ? 1 : getBufferRatio(audio);
-        var total = vRatio * 0.5 + aRatio * 0.5;
-
-        if (videoReady && audioReady) total = 1;
-
-        var pct = Math.min(100, Math.round(total * 100));
-        progressText.textContent = pct + '%';
-      }
-
-      video.addEventListener('progress', updateProgress);
-      video.addEventListener('loadedmetadata', updateProgress);
-      audio.addEventListener('progress', updateProgress);
-      audio.addEventListener('loadedmetadata', updateProgress);
-
-      // ========== 放行并播放 ==========
-      function tryAudioOnce() {
-        audio.play().catch(function () {});
-        document.removeEventListener('click', tryAudioOnce);
-        document.removeEventListener('touchstart', tryAudioOnce);
-      }
-
-      function release() {
-        if (released) return;
-        released = true;
-
-        loading.classList.add('hide');
-
-        // 视频静音循环
-        video.play().catch(function () {});
-
-        // 音频循环播放；若被浏览器自动播放策略拦截，用户首次点击/触摸时补播
-        audio.currentTime = 0;
-        audio.play().catch(function () {
-          document.addEventListener('click', tryAudioOnce);
-          document.addEventListener('touchstart', tryAudioOnce);
+      const raw = await res.json();
+      state.data = normalizeData(raw);
+      state.published = state.data.posts
+        .filter(p => !p.draft)
+        .sort((a, b) => {
+          const da = String(a.date || '');
+          const db = String(b.date || '');
+          if (da !== db) return db.localeCompare(da);
+          return String(b.updatedAt || '').localeCompare(String(a.updatedAt || ''));
         });
+
+      if (state.data.site && state.data.site.title) {
+        $('brandBtn').textContent = state.data.site.title;
+        document.title = state.data.site.title;
       }
 
-      function tryRelease() {
-        if (released) return;
-        if (videoReady && audioReady) {
-          release();
-        }
+      renderList();
+      handleRoute();
+    } catch (e) {
+      listEl.innerHTML = `<div class="error-box">data.json 加载失败：${escapeHtml(e.message || e)}
+\n请确认仓库根目录存在合法的 data.json，或通过 admin.html 保存第一篇文章。</div>`;
+      $('listSubtitle').textContent = '加载失败';
+    }
+  }
+
+  function collectTags() {
+    const map = new Map();
+    state.published.forEach(p => {
+      (p.tags || []).forEach(t => {
+        const name = String(t || '').trim();
+        if (!name) return;
+        map.set(name, (map.get(name) || 0) + 1);
+      });
+    });
+    return Array.from(map.entries()).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'zh-CN'));
+  }
+
+  function renderTagBar() {
+    const bar = $('tagBar');
+    bar.innerHTML = '';
+    const tags = collectTags();
+    if (!tags.length) return;
+
+    const allBtn = document.createElement('button');
+    allBtn.className = 'tag-pill' + (state.activeTag === '' ? ' active' : '');
+    allBtn.textContent = `全部 (${state.published.length})`;
+    allBtn.onclick = () => { state.activeTag = ''; renderList(); };
+    bar.appendChild(allBtn);
+
+    tags.forEach(([tag, count]) => {
+      const b = document.createElement('button');
+      b.className = 'tag-pill' + (state.activeTag === tag ? ' active' : '');
+      b.textContent = `${tag} (${count})`;
+      b.onclick = () => {
+        state.activeTag = state.activeTag === tag ? '' : tag;
+        renderList();
+      };
+      bar.appendChild(b);
+    });
+  }
+
+  function getFilteredPosts() {
+    const q = state.search.trim().toLowerCase();
+    return state.published.filter(p => {
+      if (state.activeTag && !(p.tags || []).includes(state.activeTag)) return false;
+      if (!q) return true;
+      const hay = [p.title, p.summary, p.slug, ...(p.tags || [])].join(' ').toLowerCase();
+      return hay.includes(q);
+    });
+  }
+
+  function renderList() {
+    renderTagBar();
+    const listEl = $('postList');
+    const posts = getFilteredPosts();
+
+    $('listSubtitle').textContent = state.published.length
+      ? `共 ${state.published.length} 篇文章${state.activeTag ? ` · 标签：${state.activeTag}` : ''}${state.search ? ` · 搜索：${state.search}` : ''}`
+      : '还没有发布文章';
+
+    listEl.innerHTML = '';
+
+    if (!state.published.length) {
+      listEl.innerHTML = `<div class="empty">
+        还没有文章。<br />
+        请打开 <a href="./admin.html">admin.html</a> 输入密钥登录并发布第一篇文章。
+      </div>`;
+      return;
+    }
+
+    if (!posts.length) {
+      listEl.innerHTML = `<div class="empty">没有符合条件的文章</div>`;
+      return;
+    }
+
+    posts.forEach(p => {
+      const card = document.createElement('article');
+      card.className = 'post-card';
+      card.onclick = () => { location.hash = '#/post/' + encodeURIComponent(p.slug); };
+
+      if (p.cover) {
+        const img = document.createElement('img');
+        img.className = 'cover-thumb';
+        img.src = resolveAsset(p.cover);
+        img.alt = p.title;
+        img.loading = 'lazy';
+        img.onerror = () => img.remove();
+        card.appendChild(img);
       }
 
-      // ========== 启动 ==========
-      setVideoSource(0);
-      setAudioSource(0);
+      const h2 = document.createElement('h2');
+      h2.textContent = p.title || p.slug;
 
-      // 兜底：12 秒后如果音视频都可播，则放行
-      setTimeout(function () {
-        if (released) return;
+      const meta = document.createElement('div');
+      meta.className = 'post-meta';
+      meta.innerHTML = `
+        <span>${escapeHtml(p.date || '未设置日期')}</span>
+        ${p.updatedAt ? `<span class="dot">·</span><span>更新于 ${escapeHtml(p.updatedAt)}</span>` : ''}
+      `;
 
-        if (video.readyState >= 3) videoReady = true;
-        if (audio.readyState >= 3) audioReady = true;
+      const summary = document.createElement('p');
+      summary.className = 'post-summary';
+      summary.textContent = p.summary || '点击阅读全文';
 
-        updateProgress();
+      card.append(h2, meta, summary);
 
-        if (videoReady && audioReady) {
-          release();
-        } else if (Date.now() - startTime > 15000) {
-          if (video.readyState >= 3) videoReady = true;
-          if (audio.readyState >= 3) audioReady = true;
-          if (videoReady && audioReady) {
-            release();
-          }
-        }
-      }, 12000);
-    })();
-  </script>
+      if (p.tags && p.tags.length) {
+        const tagWrap = document.createElement('div');
+        tagWrap.className = 'card-tags';
+        p.tags.forEach(t => {
+          const span = document.createElement('span');
+          span.className = 'mini-tag';
+          span.textContent = t;
+          tagWrap.appendChild(span);
+        });
+        card.appendChild(tagWrap);
+      }
+
+      listEl.appendChild(card);
+    });
+  }
+
+  function showListView() {
+    $('listView').hidden = false;
+    $('articleView').hidden = true;
+    document.title = (state.data.site && state.data.site.title) || '我的博客';
+    window.scrollTo({ top: 0 });
+  }
+
+  function renderArticle(slug) {
+    $('listView').hidden = true;
+    $('articleView').hidden = false;
+
+    const box = $('articleBox');
+    const post = state.data.posts.find(p => p.slug === slug);
+
+    if (!post) {
+      box.innerHTML = `<div class="error-box">文章不存在：${escapeHtml(slug)}
+\n可能尚未发布、已被删除，或草稿不在公开页显示。可在 admin.html 中查看。</div>`;
+      return;
+    }
+
+    const title = post.title || post.slug;
+    document.title = `${title} - ${(state.data.site && state.data.site.title) || '我的博客'}`;
+
+    const parts = [];
+    if (post.draft) {
+      parts.push('<div class="draft-banner">草稿预览：该文章尚未发布到公开列表。</div>');
+    }
+    parts.push(`<h1>${escapeHtml(title)}</h1>`);
+
+    const metaParts = [];
+    if (post.date) metaParts.push(`<span>${escapeHtml(post.date)}</span>`);
+    if (post.updatedAt) metaParts.push(`<span class="dot">·</span><span>更新于 ${escapeHtml(post.updatedAt)}</span>`);
+    if (metaParts.length) parts.push(`<div class="post-meta">${metaParts.join('')}</div>`);
+
+    if (post.tags && post.tags.length) {
+      parts.push(`<div class="card-tags" style="margin-bottom:14px;">${post.tags.map(t => `<span class="mini-tag">${escapeHtml(t)}</span>`).join('')}</div>`);
+    }
+    if (post.cover) {
+      parts.push(`<img class="article-cover" src="${escapeHtml(resolveAsset(post.cover))}" alt="${escapeHtml(title)}" onerror="this.remove()" />`);
+    }
+
+    parts.push(`<div class="markdown-body">${renderMarkdown(post.content)}</div>`);
+    box.innerHTML = parts.join('\n');
+    window.scrollTo({ top: 0 });
+  }
+
+  function handleRoute() {
+    const hash = location.hash || '';
+    const m = hash.match(/^#\/post\/(.+)$/);
+    if (m) {
+      renderArticle(decodeURIComponent(m[1]));
+    } else {
+      showListView();
+    }
+  }
+
+  $('backBtn').addEventListener('click', () => { location.hash = ''; showListView(); });
+  $('brandBtn').addEventListener('click', () => { location.hash = ''; showListView(); });
+
+  let searchTimer = null;
+  $('searchInput').addEventListener('input', e => {
+    state.search = e.target.value.trim();
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => {
+      if ($('listView').hidden) {
+        location.hash = '';
+        showListView();
+      }
+      renderList();
+    }, 120);
+  });
+
+  window.addEventListener('hashchange', handleRoute);
+
+  initTheme();
+  loadData();
+</script>
 </body>
 </html>
