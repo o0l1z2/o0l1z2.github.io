@@ -31,8 +31,6 @@
       <a href="./posts.html" class="animate-slide-in-down">文章</a>
       <a href="mqqapi://card/show_pslcard?src_type=internal&amp;version=1&amp;uin=1879383118&amp;card_type=person&amp;source=qrcode"
          class="animate-slide-in-down">QQ</a>
-      <a href="https://douban.com/people/iissnan" class="animate-slide-in-down">DouBan</a>
-      <a href="https://weibo.com/iissnan" class="animate-slide-in-down">WeiBo</a>
     </div>
     <div class="location">
       <span class="location-icon animate-slide-in-up">
@@ -43,12 +41,6 @@
     <div class="relocating">
       Navigating to: <span class="relocate-location"></span>...
     </div>
-
-    <!-- 动画结束后显示，点击进入文章页 -->
-    <a class="bp-scroll-hint" id="bpScrollHint" href="./posts.html" aria-label="查看文章">
-      <span>向下滑动 / 点击查看文章</span>
-      <span class="bp-scroll-hint-arrow">↓</span>
-    </a>
   </div>
 
   <script src="assets/vendors/jquery-3.3.1.min.js"></script>
@@ -74,11 +66,7 @@
             .then(animateTitle)
             .then(animateQuote)
             .then(animateLinks)
-            .then(animateLocation)
-            .then(function () {
-              var hint = document.getElementById('bpScrollHint');
-              if (hint) hint.classList.add('show');
-            });
+            .then(animateLocation);
         }
 
         function animateTitle() {

@@ -322,62 +322,6 @@ a { color: #333; }
 /* ================================================= */
 /* Blog Extensions                                   */
 /* ================================================= */
-
-/* 首页提示链接 */
-.bp-scroll-hint {
-  margin: 32px auto 0;
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  color: #999;
-  font-size: 12.5px;
-  letter-spacing: .08em;
-  line-height: 1.4;
-  cursor: pointer;
-  user-select: none;
-  text-decoration: none;
-  opacity: 0;
-  transform: translateY(6px);
-  pointer-events: none;
-  transition: opacity .55s ease, transform .55s ease, color .2s ease;
-  background: transparent;
-  border: none;
-  padding: 6px 12px;
-}
-
-.bp-scroll-hint.show,
-.no-js .bp-scroll-hint {
-  opacity: .8;
-  transform: translateY(0);
-  pointer-events: auto;
-}
-
-.bp-scroll-hint.show:hover,
-.no-js .bp-scroll-hint:hover {
-  opacity: 1;
-  color: #333;
-  text-decoration: none;
-}
-
-.bp-scroll-hint-arrow {
-  display: inline-block;
-  font-size: 16px;
-  line-height: 1;
-  animation: bpBounce 1.8s ease-in-out infinite;
-}
-
-@keyframes bpBounce {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(5px); }
-}
-
-@media (prefers-color-scheme: dark) {
-  .bp-scroll-hint { color: #6C7486; }
-  .bp-scroll-hint.show:hover,
-  .no-js .bp-scroll-hint:hover { color: #E4ECFA; }
-}
-
 /* 独立文章页变量 */
 body.bp-page-body,
 #articleOverlay {
