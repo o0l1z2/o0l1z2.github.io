@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-26 12:54",
+  "updatedAt": "2026-12-27 13:00",
   "site": {
     "title": "o0l1z2 的博客"
   },
@@ -18,6 +18,18 @@
       "cover": "",
       "draft": false,
       "content": "Hello, world."
+    },
+    {
+      "slug": "post-20261227-130013",
+      "title": "测试",
+      "date": "2026-12-27",
+      "updatedAt": "2026-12-27 13:00",
+      "createdAt": "2026-12-27 13:00",
+      "tags": [],
+      "summary": "",
+      "cover": "assets/images/202612/1798347579549-7259-1000316425.png",
+      "draft": false,
+      "content": "\n![1000316425](assets/images/202612/1798347595500-7563-1000316425.png)\n"
     }
   ]
 }
