@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-27 13:00",
+  "updatedAt": "2026-12-27 13:04",
   "site": {
     "title": "o0l1z2 的博客"
   },
@@ -9,7 +9,7 @@
       "slug": "hello-world",
       "title": "我的第一篇文章",
       "date": "2026-12-26",
-      "updatedAt": "2026-12-26 12:54",
+      "updatedAt": "2026-12-27 13:04",
       "createdAt": "2026-12-26 12:54",
       "tags": [
         "博客"
@@ -17,7 +17,7 @@
       "summary": "Hello, world.",
       "cover": "",
       "draft": false,
-      "content": "Hello, world."
+      "content": "**粗体**"
     },
     {
       "slug": "post-20261227-130013",
