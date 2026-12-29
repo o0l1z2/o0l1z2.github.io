@@ -2,22 +2,68 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow, noarchive" />
   <title>文章发布后台 · data.json</title>
-  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/dompurify@3/dist/purify.min.js"></script>
   <style>
+    /* ========== 内容/管理型页面统一设计令牌（与文章页共用） ========== */
     :root {
-      --bg: #0b1220;
-      --card: #1e293b;
-      --border: #334155;
-      --text: #e2e8f0;
-      --muted: #94a3b8;
-      --primary: #3b82f6;
-      --ok: #16a34a;
-      --danger: #dc2626;
-      --warn: #d97706;
+      --bg: #f5f6f8;
+      --surface: #ffffff;
+      --surface-soft: #f1f3f6;
+      --text: #2b313d;
+      --heading: #151922;
+      --muted: #616b7a;
+      --faint: #8d97a6;
+      --line: #e2e6ed;
+      --line-strong: #c8cfd9;
+      --primary: #151922;
+      --primary-text: #ffffff;
+      --accent: #2f5fd0;
+      --danger: #b42318;
+      --warn: #b54708;
+      --ok: #067647;
+      --code-bg: #1c2130;
+      --code-text: #eef2f9;
+      --warn-bg: #fffaeb;
+      --warn-line: #fedf89;
+      --err-bg: #fef3f2;
+      --err-line: #fecdca;
+      --ok-bg: #ecfdf3;
+      --ok-line: #abefc6;
+      --overlay: rgba(15, 23, 42, .5);
+      --shadow: 0 4px 20px rgba(16, 24, 40, .06);
+      color-scheme: light;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f131c;
+        --surface: #171c28;
+        --surface-soft: #1e2432;
+        --text: #c3cbd9;
+        --heading: #eef2fa;
+        --muted: #8b95a8;
+        --faint: #646f83;
+        --line: #2a3142;
+        --line-strong: #3d465a;
+        --primary: #e4ebf7;
+        --primary-text: #121621;
+        --accent: #8fb2ff;
+        --danger: #fda29b;
+        --warn: #fec84b;
+        --ok: #6ce9a6;
+        --code-bg: #0b0e17;
+        --code-text: #e4ecfa;
+        --warn-bg: #362a10;
+        --warn-line: #5c4415;
+        --err-bg: #351413;
+        --err-line: #5c2623;
+        --ok-bg: #0c2b1e;
+        --ok-line: #1b513a;
+        --overlay: rgba(2, 6, 23, .74);
+        --shadow: 0 8px 30px rgba(0, 0, 0, .35);
+        color-scheme: dark;
+      }
     }
     * { box-sizing: border-box; }
     [hidden] { display: none !important; }
@@ -25,228 +71,326 @@
     body {
       background: var(--bg);
       color: var(--text);
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
-      font-size: 14px;
-      line-height: 1.5;
-      padding-bottom: 40px;
+      font: 14px/1.7 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+        "Microsoft YaHei", Helvetica, Arial, sans-serif,
+        "Apple Color Emoji", "Segoe UI Emoji";
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-align: left;
+      transition: background-color .3s ease, color .3s ease;
     }
+    ::selection { background: var(--heading); color: var(--bg); }
+    h1, h2, h3, p { margin: 0; }
+    a { color: var(--link); text-decoration: none; }
+    button, input, textarea {
+      font: inherit;
+      color: inherit;
+      margin: 0;
+      outline: none;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    button { cursor: pointer; }
+    button:disabled { opacity: .45; cursor: not-allowed; }
+    :focus-visible { outline: 2px solid var(--muted); outline-offset: 2px; }
     body.busy::before {
       content: "";
       position: fixed;
       top: 0; left: 0; right: 0;
-      height: 3px;
-      background: linear-gradient(90deg, #3b82f6, #22c55e, #3b82f6);
-      background-size: 200% 100%;
-      animation: busybar 1s linear infinite;
+      height: 2px;
+      background: var(--heading);
+      transform-origin: left center;
+      animation: busybar 1.4s ease-in-out infinite;
       z-index: 9999;
     }
     @keyframes busybar {
-      0% { background-position: 0 0; }
-      100% { background-position: 200% 0; }
+      0% { transform: scaleX(.05); opacity: .3; }
+      50% { transform: scaleX(1); opacity: 1; }
+      100% { transform: scaleX(.05); opacity: .3; }
     }
     body.modal-open { overflow: hidden; }
 
-    /* 登录页 */
+    /* ========== 登录页 ========== */
     .login-wrap {
       min-height: 100vh;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 16px;
+      padding: 24px 16px;
     }
     .login-card {
-      width: min(460px, 100%);
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 22px;
-      box-shadow: 0 20px 60px rgba(0,0,0,.35);
+      width: min(440px, 100%);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      padding: 26px 28px;
+      text-align: left;
+      animation: fadeUp .25s ease both;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .login-brand {
+      display: inline-block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--heading);
+      margin-bottom: 16px;
     }
     .login-card h1 {
-      margin: 0 0 6px;
       font-size: 20px;
+      font-weight: 600;
+      color: var(--heading);
     }
-    .login-card p {
-      margin: 0 0 14px;
+    .login-card > p {
+      margin: 6px 0 18px;
       color: var(--muted);
       font-size: 13px;
-      line-height: 1.6;
+      line-height: 1.7;
     }
     .login-info {
-      background: #0f172a;
-      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
       border-radius: 10px;
-      padding: 10px 12px;
+      padding: 11px 14px;
       font-size: 12px;
       color: var(--muted);
-      line-height: 1.7;
-      margin-bottom: 14px;
+      line-height: 1.8;
+      margin-bottom: 16px;
       word-break: break-all;
+      text-align: left;
     }
-    .login-info b { color: #cbd5e1; }
+    .login-info b { color: var(--heading); font-weight: 500; }
+    .security-note {
+      font-size: 12px;
+      color: var(--warn);
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-line);
+      border-radius: 8px;
+      padding: 8px 11px;
+      margin: 10px 0 14px;
+      line-height: 1.65;
+      text-align: left;
+    }
+    .login-card label { text-align: left; }
+    .login-card .modal-actions { margin-top: 18px; }
 
-    /* 主界面 */
+    /* ========== 顶栏 ========== */
     .topbar {
       position: sticky;
       top: 0;
       z-index: 40;
-      background: rgba(11, 18, 32, .94);
+      background: color-mix(in srgb, var(--bg) 92%, transparent);
       backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border);
+      border-bottom: 1px solid var(--line);
+    }
+    @supports not (background: color-mix(in srgb, white 90%, transparent)) {
+      .topbar { background: var(--bg); }
     }
     .topbar-inner {
-      max-width: 1080px;
+      max-width: 960px;
       margin: 0 auto;
-      padding: 10px 14px;
+      padding: 14px 18px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
       flex-wrap: wrap;
+      text-align: left;
     }
-    .brand-title { font-weight: 700; font-size: 15px; }
+    .brand-title {
+      font-weight: 500;
+      font-size: 16px;
+      letter-spacing: .04em;
+      color: var(--heading);
+    }
     .brand-sub {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
+      gap: 10px;
       align-items: center;
-      margin-top: 4px;
+      margin-top: 3px;
       font-size: 12px;
+      color: var(--muted);
     }
     .badge {
       display: inline-block;
-      padding: 2px 7px;
+      padding: 1px 9px;
       border-radius: 999px;
       font-size: 11px;
-      background: #334155;
-      color: #cbd5e1;
+      border: 1px solid var(--line);
+      color: var(--muted);
+      background: transparent;
+      line-height: 1.7;
     }
-    .badge.ok { background: #14532d; color: #bbf7d0; }
-    .badge.warn { background: #78350f; color: #fde68a; }
-    .badge.draft { background: #78350f; color: #fde68a; }
-    .badge.pub { background: #14532d; color: #bbf7d0; }
-    .link { color: #93c5fd; text-decoration: none; }
-    .link:hover { text-decoration: underline; }
-    .top-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+    .badge.ok, .badge.pub {
+      border-color: var(--ok-line);
+      color: var(--ok);
+      background: var(--ok-bg);
+    }
+    .badge.warn, .badge.draft {
+      border-color: var(--warn-line);
+      color: var(--warn);
+      background: var(--warn-bg);
+    }
+    .link { color: var(--accent); }
+    .link:hover { text-decoration: underline; text-underline-offset: 3px; }
+    .top-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 
+    /* ========== 按钮 ========== */
     .btn {
-      border: 1px solid transparent;
-      border-radius: 8px;
-      padding: 8px 12px;
+      border: 1px solid var(--line-strong);
+      border-radius: 6px;
+      padding: 7px 13px;
       font-size: 13px;
       cursor: pointer;
-      color: #fff;
-      background: #475569;
-      white-space: nowrap;
-    }
-    .btn:hover { opacity: .92; }
-    .btn:disabled { opacity: .45; cursor: not-allowed; }
-    .btn.primary { background: var(--primary); }
-    .btn.ok { background: var(--ok); }
-    .btn.danger { background: var(--danger); }
-    .btn.warn { background: var(--warn); }
-    .btn.ghost {
-      background: transparent;
-      border-color: var(--border);
       color: var(--text);
+      background: transparent;
+      white-space: nowrap;
+      transition: border-color .18s, color .18s, background .18s, opacity .18s;
     }
-    .btn.ghost:hover { background: #1e293b; }
-    .btn.small { padding: 5px 8px; font-size: 12px; border-radius: 6px; }
-    .btn.block { width: 100%; padding: 11px 14px; font-size: 15px; }
+    .btn:hover { border-color: var(--heading); color: var(--heading); }
+    .btn:disabled { opacity: .4; cursor: not-allowed; }
+    .btn.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: var(--primary-text);
+    }
+    .btn.primary:hover { opacity: .85; color: var(--primary-text); }
+    .btn.ok { border-color: var(--ok-line); color: var(--ok); }
+    .btn.ok:hover { border-color: var(--ok); color: var(--ok); background: var(--ok-bg); }
+    .btn.danger { border-color: var(--err-line); color: var(--danger); }
+    .btn.danger:hover { border-color: var(--danger); color: var(--danger); background: var(--err-bg); }
+    .btn.warn { border-color: var(--warn-line); color: var(--warn); }
+    .btn.warn:hover { border-color: var(--warn); color: var(--warn); background: var(--warn-bg); }
+    .btn.ghost { border-color: transparent; color: var(--muted); }
+    .btn.ghost:hover { border-color: var(--line); color: var(--heading); background: var(--surface-soft); }
+    .btn.small { padding: 3px 9px; font-size: 12px; border-radius: 5px; }
+    .btn.block { width: 100%; padding: 10px 14px; font-size: 14px; }
 
+    /* ========== 主界面 ========== */
     .container {
-      max-width: 1080px;
+      max-width: 1040px;
       margin: 0 auto;
-      padding: 14px;
+      padding: 24px 20px 48px;
+      text-align: left;
     }
     .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-      margin-bottom: 12px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 16px 18px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
     }
     .toolbar {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      align-items: center;
+      align-items: baseline;
       justify-content: space-between;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--line);
+    }
+    .toolbar > div:first-child {
+      font-weight: 600;
+      font-size: 17px;
+      color: var(--heading);
     }
     .filters {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
+      gap: 8px;
       align-items: center;
-      margin-top: 10px;
+      margin-top: 14px;
     }
     .filter-tab {
-      background: transparent;
-      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
       color: var(--muted);
-      border-radius: 999px;
-      padding: 6px 12px;
-      font-size: 13px;
+      border-radius: 6px;
+      padding: 5px 13px;
+      font-size: 12.5px;
       cursor: pointer;
+      transition: .18s;
     }
+    .filter-tab:hover { border-color: var(--line-strong); color: var(--heading); }
     .filter-tab.active {
       background: var(--primary);
       border-color: var(--primary);
-      color: #fff;
+      color: var(--primary-text);
     }
     .search-input {
-      background: #0f172a;
+      background: var(--surface-soft);
       color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 10px;
-      font-size: 14px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 13px;
       outline: none;
       flex: 1 1 180px;
       min-width: 140px;
+      margin-left: auto;
+      transition: border-color .18s;
     }
-    .search-input:focus { border-color: var(--primary); }
+    .search-input::placeholder { color: var(--faint); }
+    .search-input:focus { border-color: var(--line-strong); }
+    .draft-notice {
+      margin-bottom: 16px;
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-line);
+      color: var(--warn);
+      border-radius: 10px;
+      padding: 9px 13px;
+      font-size: 12.5px;
+      line-height: 1.65;
+    }
 
     .posts-list {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
       overflow: hidden;
+      box-shadow: var(--shadow);
     }
     .post-row {
       display: flex;
       justify-content: space-between;
-      gap: 12px;
-      padding: 12px;
-      border-bottom: 1px solid #263247;
+      gap: 14px;
+      padding: 15px 18px;
+      border-bottom: 1px solid var(--line);
       flex-wrap: wrap;
+      transition: background .18s;
     }
     .post-row:last-child { border-bottom: none; }
-    .post-row:hover { background: rgba(148, 163, 184, .05); }
+    .post-row:hover { background: var(--surface-soft); }
     .post-main { flex: 1 1 260px; min-width: 0; }
     .post-title-line {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 9px;
       flex-wrap: wrap;
     }
     .post-title {
-      font-size: 16px;
-      font-weight: 700;
+      font-size: 15.5px;
+      font-weight: 600;
+      color: var(--heading);
       word-break: break-word;
       cursor: pointer;
     }
-    .post-title:hover { color: #93c5fd; }
+    .post-title:hover { color: var(--accent); }
     .post-sub {
-      color: var(--muted);
+      color: var(--faint);
       font-size: 12px;
-      margin-top: 4px;
+      margin-top: 3px;
       word-break: break-all;
     }
     .post-summary-line {
       color: var(--muted);
       font-size: 13px;
-      margin-top: 5px;
+      margin-top: 6px;
       display: -webkit-box;
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
@@ -261,67 +405,73 @@
     .post-tags {
       display: flex;
       flex-wrap: wrap;
-      gap: 5px;
-      margin-top: 6px;
+      gap: 6px;
+      margin-top: 8px;
     }
     .mini-tag {
       font-size: 11px;
-      background: #1e3a8a;
-      color: #bfdbfe;
+      color: var(--muted);
+      border: 1px solid var(--line);
       border-radius: 999px;
-      padding: 1px 8px;
+      padding: 0 8px;
+      line-height: 1.7;
     }
-
     .empty, .loading {
-      padding: 30px 14px;
+      padding: 46px 14px;
       text-align: center;
       color: var(--muted);
       font-size: 13px;
     }
     .error-box {
       padding: 12px;
-      background: #7f1d1d;
-      color: #fee2e2;
+      background: var(--err-bg);
+      color: var(--danger);
+      border: 1px solid var(--err-line);
       border-radius: 8px;
       font-size: 13px;
       white-space: pre-wrap;
       word-break: break-word;
     }
 
-    /* Modal */
+    /* ========== Modal ========== */
     .modal {
       display: none;
       position: fixed;
       inset: 0;
       z-index: 100;
-      background: rgba(2, 6, 23, .8);
-      padding: 12px;
+      background: var(--overlay);
+      backdrop-filter: blur(3px);
+      padding: 16px;
       overflow: auto;
     }
     .modal.show { display: block; }
     .modal-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
       width: min(600px, 100%);
-      margin: 20px auto;
-      max-height: calc(100vh - 40px);
+      margin: 28px auto;
+      max-height: calc(100vh - 56px);
       overflow: auto;
-      box-shadow: 0 20px 60px rgba(0,0,0,.45);
+      box-shadow: var(--shadow);
+      animation: fadeUp .22s ease both;
+      text-align: left;
     }
-    .modal-card.wide { width: min(1100px, 100%); }
+    .modal-card.wide { width: min(1080px, 100%); }
+    .modal-card.confirm-card { width: min(420px, 100%); }
+    #confirmModal { z-index: 200; }
     .modal-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 12px 14px;
-      border-bottom: 1px solid var(--border);
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--line);
       position: sticky;
       top: 0;
-      background: var(--card);
+      background: var(--surface);
       z-index: 3;
     }
-    .modal-head h3 { margin: 0; font-size: 15px; }
+    .modal-head h3 { font-size: 15px; font-weight: 500; color: var(--heading); letter-spacing: .03em; }
     .icon-btn {
       background: transparent;
       border: none;
@@ -331,46 +481,46 @@
       cursor: pointer;
       padding: 2px 6px;
     }
-    .icon-btn:hover { color: #fff; }
-    .modal-body { padding: 14px; }
+    .icon-btn:hover { color: var(--heading); }
+    .modal-body { padding: 20px; }
+    .confirm-message { white-space: pre-wrap; margin: 4px 0 0; color: var(--text); }
+
     label {
       display: block;
       color: var(--muted);
       font-size: 12px;
-      margin: 10px 0 5px;
+      margin: 12px 0 5px;
+      text-align: left;
     }
     label:first-child { margin-top: 0; }
     input, textarea {
       width: 100%;
-      background: #0f172a;
+      background: transparent;
       color: var(--text);
-      border: 1px solid var(--border);
+      border: 1px solid var(--line);
       border-radius: 8px;
-      padding: 9px 10px;
+      padding: 8px 11px;
       font-size: 14px;
       outline: none;
       font-family: inherit;
+      transition: border-color .18s;
     }
-    input:focus, textarea:focus { border-color: var(--primary); }
+    input::placeholder, textarea::placeholder { color: var(--faint); }
+    input:focus, textarea:focus { border-color: var(--line-strong); }
+    input[readonly] { color: var(--muted); background: var(--surface-soft); cursor: default; }
     textarea {
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      line-height: 1.6;
+      line-height: 1.65;
       resize: vertical;
     }
-    .grid2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-    .grid3 {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap: 10px;
-    }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
     @media (max-width: 640px) {
       .grid2, .grid3 { grid-template-columns: 1fr; }
       .modal { padding: 6px; }
       .modal-card { margin: 8px auto; max-height: calc(100vh - 16px); }
+      .modal-body { padding: 16px; }
+      .container { padding: 22px 14px 0; }
     }
 
     .check-line {
@@ -379,117 +529,121 @@
       gap: 8px;
       color: var(--text);
       font-size: 13px;
-      margin-top: 10px;
+      margin-top: 14px;
       cursor: pointer;
     }
-    .check-line input { width: auto; }
+    .check-line input { width: auto; accent-color: var(--heading); }
+    .field-hint { color: var(--faint); font-size: 11px; margin-top: 4px; }
 
-    /* Editor */
+    /* ========== Editor ========== */
     .editor-toolbar {
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
-      margin: 8px 0;
+      margin: 10px 0;
       align-items: center;
     }
-    .editor-split {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-    @media (max-width: 780px) {
-      .editor-split { grid-template-columns: 1fr; }
-    }
+    .editor-split { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 780px) { .editor-split { grid-template-columns: 1fr; } }
     .editor-pane-label {
       color: var(--muted);
       font-size: 12px;
-      margin-bottom: 4px;
+      margin-bottom: 5px;
       display: flex;
       justify-content: space-between;
     }
     #postContent { min-height: 420px; }
     .preview-box {
       min-height: 420px;
-      background: #0f172a;
-      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
       border-radius: 8px;
-      padding: 12px;
+      padding: 14px;
       overflow: auto;
       word-break: break-word;
-      line-height: 1.75;
+      line-height: 1.8;
+      color: var(--text);
     }
     .preview-box img { max-width: 100%; border-radius: 8px; }
     .preview-box pre {
-      background: #020617;
-      padding: 10px;
+      background: var(--code-bg);
+      color: var(--code-text);
+      padding: 12px;
       border-radius: 8px;
       overflow: auto;
     }
-    .preview-box code {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    .preview-box code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .preview-box :not(pre) > code {
+      background: var(--line);
+      padding: 1px 5px;
+      border-radius: 4px;
     }
     .preview-box blockquote {
-      border-left: 4px solid var(--primary);
+      border-left: 3px solid var(--line-strong);
       margin: 1em 0;
       padding: 6px 12px;
       color: var(--muted);
-      background: rgba(59, 130, 246, .08);
     }
-    .pending-uploads {
-      font-size: 12px;
-      color: #fcd34d;
-      margin-left: 4px;
-    }
+    .preview-box table { width: 100%; margin: 1em 0; display: block; overflow-x: auto; }
+    .preview-box th, .preview-box td { border: 1px solid var(--line); padding: 6px 9px; text-align: left; }
+    .preview-box th { background: var(--surface); color: var(--heading); }
+    .pending-uploads { font-size: 12px; color: var(--warn); margin-left: 4px; }
     .modal-actions {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      margin-top: 14px;
+      margin-top: 16px;
       align-items: center;
     }
     .modal-error {
-      color: #fca5a5;
+      color: var(--danger);
       font-size: 12px;
-      margin-top: 8px;
+      margin-top: 10px;
       white-space: pre-wrap;
       min-height: 16px;
     }
     .diag-result {
       margin-top: 12px;
-      background: #0f172a;
-      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
       border-radius: 8px;
       padding: 10px;
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       font-size: 12px;
       white-space: pre-wrap;
       word-break: break-word;
-      color: #cbd5e1;
+      color: var(--muted);
+      text-align: left;
     }
     .toast {
       position: fixed;
       left: 50%;
-      bottom: 18px;
-      transform: translateX(-50%) translateY(20px);
-      background: #1e293b;
-      color: #fff;
-      border: 1px solid var(--border);
-      padding: 10px 14px;
-      border-radius: 10px;
+      bottom: 22px;
+      transform: translateX(-50%) translateY(14px);
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--line-strong);
+      padding: 9px 16px;
+      border-radius: 8px;
       font-size: 13px;
       max-width: min(92vw, 520px);
       white-space: pre-wrap;
       word-break: break-word;
       opacity: 0;
       pointer-events: none;
-      transition: .2s;
+      transition: .22s;
       z-index: 999;
-      box-shadow: 0 10px 30px rgba(0,0,0,.4);
+      box-shadow: var(--shadow);
+      text-align: center;
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-    .toast.ok { background: #14532d; border-color: #166534; color: #dcfce7; }
-    .toast.err { background: #7f1d1d; border-color: #991b1b; color: #fee2e2; }
-    .toast.info { background: #1e3a8a; border-color: #1d4ed8; color: #dbeafe; }
+    .toast.ok { border-color: var(--ok-line); color: var(--ok); }
+    .toast.err { border-color: var(--err-line); color: var(--danger); }
+    .toast.info { color: var(--heading); }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
   </style>
 </head>
 <body>
@@ -497,12 +651,13 @@
 <!-- 登录页 -->
 <section class="login-wrap" id="loginScreen">
   <div class="login-card">
-    <h1>文章后台登录</h1>
+    <div class="login-brand">o0l1z2 / 文章后台</div>
+    <h1>登录</h1>
     <p>输入 GitHub Fine-grained PAT 密钥，登录后自动读取仓库中的 <b>data.json</b>。</p>
 
     <div class="login-info">
       仓库：<b>o0l1z2 / o0l1z2.github.io</b><br />
-      数据文件：<b>data.json</b><br />
+      数据文件：<b>data.json</b>（仅保存已发布文章）<br />
       所需权限：<b>Contents: Read and write</b>
     </div>
 
@@ -512,12 +667,15 @@
     <label class="check-line">
       <input id="loginRemember" type="checkbox" /> 在本机浏览器记住密钥
     </label>
+    <div class="security-note">
+      默认仅在当前浏览器会话中保存密钥，关闭标签页即失效。勾选「记住」会把可读写仓库的 Token 明文存入本机 localStorage，仅建议在私人设备上使用，并定期轮换 PAT。
+    </div>
 
     <div class="modal-actions">
       <button class="btn primary block" id="btnLogin">登录并读取 data.json</button>
     </div>
 
-    <div class="modal-error" id="loginError"></div>
+    <div class="modal-error" id="loginError" role="alert"></div>
     <pre class="diag-result" id="loginDiag" hidden></pre>
   </div>
 </section>
@@ -549,11 +707,15 @@
         <div style="color:var(--muted);font-size:12px;" id="summaryCount"></div>
       </div>
       <div class="filters">
-        <button class="filter-tab active" data-filter="all">全部</button>
-        <button class="filter-tab" data-filter="published">已发布</button>
-        <button class="filter-tab" data-filter="draft">草稿</button>
+        <button class="filter-tab active" data-filter="all" type="button">全部</button>
+        <button class="filter-tab" data-filter="published" type="button">已发布</button>
+        <button class="filter-tab" data-filter="draft" type="button">草稿（仅本机）</button>
         <input class="search-input" id="searchInput" placeholder="搜索标题 / slug / 标签 / 摘要..." />
       </div>
+    </div>
+
+    <div class="draft-notice" id="draftNotice" hidden>
+      草稿只保存在当前浏览器，不会写入公开的 data.json，因此不会通过前台链接泄露。换设备或清理浏览器数据前，请及时发布或备份草稿。
     </div>
 
     <div class="posts-list" id="postsList">
@@ -563,35 +725,36 @@
 </div>
 
 <!-- 文章编辑器 -->
-<div class="modal" id="editorModal">
+<div class="modal" id="editorModal" role="dialog" aria-modal="true" aria-labelledby="editorTitle">
   <div class="modal-card wide">
     <div class="modal-head">
       <h3 id="editorTitle">新建文章</h3>
-      <button class="icon-btn" data-close="editorModal">×</button>
+      <button class="icon-btn" data-close="editorModal" type="button" aria-label="关闭编辑器">×</button>
     </div>
     <div class="modal-body">
       <div class="grid2">
         <div>
-          <label>文章标题 *</label>
+          <label for="postTitle">文章标题 *</label>
           <input id="postTitle" placeholder="例如：我的第一篇文章" />
         </div>
         <div>
-          <label>Slug（英文/数字/短横线，留空自动生成）</label>
+          <label for="postSlug">Slug（英文/数字/短横线，留空自动生成）</label>
           <input id="postSlug" placeholder="hello-world" />
+          <div class="field-hint" id="slugHint">创建后不可修改，避免已分享的链接失效</div>
         </div>
       </div>
 
       <div class="grid3">
         <div>
-          <label>发布日期</label>
+          <label for="postDate">发布日期</label>
           <input id="postDate" type="date" />
         </div>
         <div>
-          <label>标签（逗号分隔）</label>
+          <label for="postTags">标签（逗号分隔）</label>
           <input id="postTags" placeholder="博客, GitHub, 教程" />
         </div>
         <div>
-          <label>封面图路径</label>
+          <label for="postCover">封面图路径</label>
           <div style="display:flex;gap:6px;">
             <input id="postCover" placeholder="assets/images/cover.jpg" />
             <button class="btn ghost small" id="btnUploadCover" type="button">上传</button>
@@ -599,22 +762,22 @@
         </div>
       </div>
 
-      <label>摘要（留空自动从正文提取）</label>
+      <label for="postSummary">摘要（留空自动从正文提取）</label>
       <input id="postSummary" placeholder="显示在列表里的简介" />
 
       <label class="check-line">
-        <input id="postDraft" type="checkbox" /> 保存为草稿（公开页不显示）
+        <input id="postDraft" type="checkbox" /> <span id="postDraftLabel">保存为本地草稿（仅本机可见，不进公开 data.json）</span>
       </label>
 
-      <div class="editor-toolbar">
-        <button class="btn ghost small" type="button" data-md="bold"><b>B</b></button>
-        <button class="btn ghost small" type="button" data-md="italic"><i>I</i></button>
-        <button class="btn ghost small" type="button" data-md="h2">H2</button>
-        <button class="btn ghost small" type="button" data-md="h3">H3</button>
-        <button class="btn ghost small" type="button" data-md="quote">引用</button>
-        <button class="btn ghost small" type="button" data-md="code">代码块</button>
-        <button class="btn ghost small" type="button" data-md="link">链接</button>
-        <button class="btn ghost small" type="button" data-md="hr">分隔线</button>
+      <div class="editor-toolbar" role="toolbar" aria-label="Markdown 格式工具">
+        <button class="btn ghost small" type="button" data-md="bold" title="粗体 (Ctrl+B)" aria-label="粗体"><b>B</b></button>
+        <button class="btn ghost small" type="button" data-md="italic" title="斜体 (Ctrl+I)" aria-label="斜体"><i>I</i></button>
+        <button class="btn ghost small" type="button" data-md="h2" title="二级标题" aria-label="二级标题">H2</button>
+        <button class="btn ghost small" type="button" data-md="h3" title="三级标题" aria-label="三级标题">H3</button>
+        <button class="btn ghost small" type="button" data-md="quote" title="引用" aria-label="引用">引用</button>
+        <button class="btn ghost small" type="button" data-md="code" title="代码块" aria-label="代码块">代码块</button>
+        <button class="btn ghost small" type="button" data-md="link" title="链接" aria-label="链接">链接</button>
+        <button class="btn ghost small" type="button" data-md="hr" title="分隔线" aria-label="分隔线">分隔线</button>
         <button class="btn primary small" type="button" id="btnUploadImages">插入图片</button>
         <input type="file" id="imageInput" accept="image/*" multiple hidden />
         <span class="pending-uploads" id="pendingUploadsLabel"></span>
@@ -630,29 +793,53 @@
         </div>
         <div>
           <div class="editor-pane-label">
-            <span>实时预览</span>
+            <span>实时预览（与前台一致）</span>
           </div>
           <div class="preview-box" id="postPreview"></div>
         </div>
       </div>
 
-      <label>提交说明（Commit Message，留空自动生成）</label>
+      <label for="postMessage">提交说明（Commit Message，留空自动生成）</label>
       <input id="postMessage" placeholder="Publish post: ..." />
+      <div class="field-hint" id="commitHint">快捷键：Ctrl/Cmd + S 保存，Ctrl/Cmd + B / I 格式化</div>
 
-      <div class="modal-error" id="editorError"></div>
+      <div class="modal-error" id="editorError" role="alert"></div>
 
       <div class="modal-actions">
-        <button class="btn ok" id="btnSavePost">保存到 data.json</button>
-        <button class="btn ghost" id="btnOpenPreview" type="button">新窗口预览</button>
+        <button class="btn ok" id="btnSavePost">保存文章</button>
+        <button class="btn ghost" id="btnOpenPreview" type="button">新窗口预览（含未保存改动）</button>
         <button class="btn danger" id="btnDeletePost" type="button" hidden>删除文章</button>
-        <button class="btn ghost" data-close="editorModal">取消</button>
+        <button class="btn ghost" data-close="editorModal" type="button">取消</button>
       </div>
     </div>
   </div>
 </div>
 
-<div class="toast" id="toast"></div>
+<!-- 自定义确认弹窗 -->
+<div class="modal" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+  <div class="modal-card confirm-card">
+    <div class="modal-head">
+      <h3 id="confirmTitle">请确认</h3>
+      <button class="icon-btn" id="confirmX" type="button" aria-label="关闭">×</button>
+    </div>
+    <div class="modal-body">
+      <p class="confirm-message" id="confirmMessage"></p>
+      <div class="modal-actions">
+        <button class="btn ghost" id="confirmCancel" type="button">取消</button>
+        <button class="btn danger" id="confirmOk" type="button">确定</button>
+      </div>
+    </div>
+  </div>
+</div>
 
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js"
+        integrity="sha384-948ahk4ZmxYVYOc+rxN1H2gM1EJ2Duhp7uHtZ4WSLkV4Vtx5MUqnV+l7u9B+jFv+"
+        crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"
+        integrity="sha384-JEyTNhjM6R1ElGoJns4U2Ln4ofPcqzSsynQkmEc/KGy6336qAZl70tDLufbkla+3"
+        crossorigin="anonymous"></script>
 <script>
   /* 固定仓库与数据文件 */
   const OWNER = 'o0l1z2';
@@ -660,6 +847,11 @@
   const DATA_PATH = 'data.json';
   const LS_REMEMBER = 'gh_blog_remember_v2';
   const SS_TOKEN = 'gh_blog_session_token_v2';
+  const LS_DRAFTS = 'gh_blog_local_drafts_v1';
+  const SS_PREVIEW = 'gh_blog_preview_post';
+  const MD_OPTIONS = { gfm: true, breaks: true };
+  const MAX_IMAGE_SIZE = 10 * 1024 * 1024;
+  const MAX_IMAGE_EDGE = 1600;
 
   const $ = id => document.getElementById(id);
 
@@ -669,10 +861,12 @@
     branch: '',
     defaultBranch: '',
     connected: false,
-    data: { posts: [] },
+    data: { posts: [] },      // 仅已发布文章，与公开 data.json 一致
+    localDrafts: [],          // 仅本机浏览器可见的草稿
     filter: 'all',
     search: '',
-    editing: null, // { mode: 'new'|'edit', originalSlug }
+    editing: null,            // { mode: 'new'|'edit', originalSlug, isDraft }
+    editorBaseline: '',
     pendingUploads: []
   };
 
@@ -710,18 +904,6 @@
   }
   function base64ToUtf8(b64) {
     return new TextDecoder().decode(base64ToBytes(b64));
-  }
-  function fileToBase64(file) {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => {
-        const res = String(reader.result || '');
-        const idx = res.indexOf(',');
-        resolve(idx >= 0 ? res.slice(idx + 1) : res);
-      };
-      reader.onerror = () => reject(new Error('读取本地文件失败'));
-      reader.readAsDataURL(file);
-    });
   }
   function todayStr() {
     const d = new Date();
@@ -762,8 +944,51 @@
     if (!text) return '';
     return text.length > max ? text.slice(0, max) + '...' : text;
   }
+  function readingMinutes(md) {
+    return Math.max(1, Math.ceil(stripMarkdown(md).replace(/\s+/g, '').length / 400));
+  }
 
-  /* ---------------- Toast / Busy ---------------- */
+  /* ---------------- 本地草稿 ---------------- */
+  function loadLocalDrafts() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(LS_DRAFTS) || '[]');
+      if (!Array.isArray(raw)) return [];
+      return raw.filter(p => p && typeof p === 'object' && p.slug).map(p => ({
+        slug: String(p.slug),
+        title: String(p.title || p.slug),
+        date: String(p.date || todayStr()).slice(0, 10),
+        updatedAt: String(p.updatedAt || ''),
+        createdAt: String(p.createdAt || p.date || ''),
+        tags: Array.isArray(p.tags) ? p.tags.map(String).filter(Boolean) : [],
+        summary: String(p.summary || ''),
+        cover: String(p.cover || ''),
+        draft: true,
+        content: String(p.content || '')
+      }));
+    } catch (_) {
+      return [];
+    }
+  }
+  function saveLocalDrafts(list) {
+    try {
+      localStorage.setItem(LS_DRAFTS, JSON.stringify(list));
+      state.localDrafts = list;
+      return true;
+    } catch (e) {
+      toast('本地草稿保存失败：浏览器存储空间不足，请先发布或删除部分草稿。', 'err');
+      return false;
+    }
+  }
+  function upsertLocalDraft(post) {
+    const list = state.localDrafts.filter(p => p.slug !== post.slug);
+    list.push(post);
+    return saveLocalDrafts(list);
+  }
+  function removeLocalDraft(slug) {
+    return saveLocalDrafts(state.localDrafts.filter(p => p.slug !== slug));
+  }
+
+  /* ---------------- Toast / Busy / Confirm ---------------- */
   let toastTimer = null;
   function toast(msg, type = 'info') {
     const el = $('toast');
@@ -784,6 +1009,38 @@
       if (busyCount <= 0) document.body.classList.remove('busy');
     }
   }
+  function setConnectionState(ok, text) {
+    const el = $('connBadge');
+    el.textContent = text || (ok ? '已连接' : '连接异常');
+    el.className = 'badge ' + (ok ? 'ok' : 'warn');
+  }
+  function syncModalOpen() {
+    document.body.classList.toggle('modal-open', !!document.querySelector('.modal.show'));
+  }
+  function confirmDialog({ title = '请确认', message = '', okText = '确定', okClass = 'danger' } = {}) {
+    return new Promise(resolve => {
+      $('confirmTitle').textContent = title;
+      $('confirmMessage').textContent = message;
+      const okBtn = $('confirmOk');
+      okBtn.textContent = okText;
+      okBtn.className = `btn ${okClass}`;
+      $('confirmModal').classList.add('show');
+      syncModalOpen();
+      okBtn.focus();
+
+      function done(val) {
+        $('confirmModal').classList.remove('show');
+        $('confirmOk').onclick = null;
+        $('confirmCancel').onclick = null;
+        $('confirmX').onclick = null;
+        syncModalOpen();
+        resolve(val);
+      }
+      okBtn.onclick = () => done(true);
+      $('confirmCancel').onclick = () => done(false);
+      $('confirmX').onclick = () => done(false);
+    });
+  }
 
   function describeError(e) {
     if (!e) return '未知错误';
@@ -793,7 +1050,6 @@
         '403 权限不足：',
         '• 密钥必须授权仓库 o0l1z2/o0l1z2.github.io',
         '• Repository permissions → Contents 需为 Read and write',
-        '• 若改 .github/workflows/ 下文件，还需 Workflows: Read and write',
         e.message ? `详情：${e.message}` : ''
       ].filter(Boolean).join('\n');
     }
@@ -804,6 +1060,7 @@
   }
   function handleError(e) {
     console.error(e);
+    setConnectionState(false);
     toast(describeError(e), 'err');
   }
 
@@ -835,7 +1092,6 @@
     const ref = await api(`/repos/${OWNER}/${REPO}/git/ref/heads/${encodeBranchRef(state.branch)}`);
     return ref.object.sha;
   }
-
   async function getBlobBase64(sha) {
     const blob = await api(`/repos/${OWNER}/${REPO}/git/blobs/${sha}`);
     if (!blob) return '';
@@ -868,7 +1124,6 @@
       method: 'POST',
       body: JSON.stringify({ base_tree: baseTreeSha, tree: treeEntries })
     });
-
     const newCommit = await api(`/repos/${OWNER}/${REPO}/git/commits`, {
       method: 'POST',
       body: JSON.stringify({
@@ -877,12 +1132,10 @@
         parents: [headSha]
       })
     });
-
     await api(`/repos/${OWNER}/${REPO}/git/refs/heads/${encodeBranchRef(state.branch)}`, {
       method: 'PATCH',
       body: JSON.stringify({ sha: newCommit.sha, force: false })
     });
-
     return newCommit;
   }
 
@@ -893,13 +1146,9 @@
       );
       if (Array.isArray(data)) throw new Error('data.json 路径是目录');
       if (data.type !== 'file') throw new Error('data.json 不是普通文件');
-
       let text = '';
-      if (data.content) {
-        text = base64ToUtf8(data.content);
-      } else if (data.sha) {
-        text = base64ToUtf8(await getBlobBase64(data.sha));
-      }
+      if (data.content) text = base64ToUtf8(data.content);
+      else if (data.sha) text = base64ToUtf8(await getBlobBase64(data.sha));
       return { exists: true, text };
     } catch (e) {
       if (e.status === 404) return { exists: false, text: '' };
@@ -907,6 +1156,22 @@
     }
   }
 
+  /* 保留未知自定义字段，避免后台保存时静默丢数据 */
+  function normalizePost(p, fallbackSlug = '') {
+    const slug = sanitizeSlug(p.slug || fallbackSlug || makeAutoSlug());
+    return Object.assign({}, p, {
+      slug,
+      title: String(p.title || slug),
+      date: String(p.date || todayStr()).slice(0, 10),
+      updatedAt: String(p.updatedAt || ''),
+      createdAt: String(p.createdAt || p.date || ''),
+      tags: Array.isArray(p.tags) ? p.tags.map(String).filter(Boolean) : [],
+      summary: String(p.summary || ''),
+      cover: String(p.cover || ''),
+      draft: !!p.draft,
+      content: String(p.content || '')
+    });
+  }
   function normalizeData(raw) {
     let obj = null;
     if (Array.isArray(raw)) obj = { posts: raw };
@@ -914,25 +1179,8 @@
     else obj = {};
 
     const posts = Array.isArray(obj.posts) ? obj.posts : [];
-    const clean = posts
-      .filter(p => p && typeof p === 'object')
-      .map(p => {
-        const slug = sanitizeSlug(p.slug || makeAutoSlug());
-        return {
-          slug,
-          title: String(p.title || slug),
-          date: String(p.date || todayStr()).slice(0, 10),
-          updatedAt: String(p.updatedAt || ''),
-          createdAt: String(p.createdAt || p.date || ''),
-          tags: Array.isArray(p.tags) ? p.tags.map(String).filter(Boolean) : [],
-          summary: String(p.summary || ''),
-          cover: String(p.cover || ''),
-          draft: !!p.draft,
-          content: String(p.content || '')
-        };
-      });
+    const clean = posts.filter(p => p && typeof p === 'object').map(p => normalizePost(p));
 
-    // 去重 slug
     const seen = new Set();
     const unique = [];
     for (const p of clean) {
@@ -943,13 +1191,43 @@
       p.slug = slug;
       unique.push(p);
     }
-
     return {
       version: obj.version || 1,
       updatedAt: obj.updatedAt || '',
       site: obj.site || { title: 'o0l1z2 的博客' },
       posts: unique
     };
+  }
+
+  /* 把旧 data.json 中残留的草稿迁移到本机，并清理公开文件 */
+  async function applyRemoteData(rawText) {
+    let parsed = { posts: [] };
+    if (rawText && rawText.trim()) {
+      try { parsed = JSON.parse(rawText); }
+      catch (e) { throw new Error(`data.json 不是合法 JSON：${e.message}`); }
+    }
+    const normalized = normalizeData(parsed);
+    const migrated = normalized.posts.filter(p => p.draft);
+    const publicPosts = normalized.posts.filter(p => !p.draft);
+
+    if (migrated.length) {
+      const merged = state.localDrafts.slice();
+      for (const p of migrated) {
+        const idx = merged.findIndex(d => d.slug === p.slug);
+        if (idx === -1) merged.push(p);
+        else if (String(p.updatedAt || '') > String(merged[idx].updatedAt || '')) merged[idx] = p;
+      }
+      if (!saveLocalDrafts(merged)) throw new Error('迁移草稿到本机失败');
+    }
+
+    const next = Object.assign({}, normalized, { posts: publicPosts });
+    state.data = next;
+
+    if (migrated.length) {
+      await commitData(next, `Move ${migrated.length} draft(s) out of public data.json`);
+      toast(`已将 ${migrated.length} 篇草稿迁移到本机，并从公开 data.json 移除。`, 'ok');
+    }
+    return migrated.length;
   }
 
   /* ---------------- 登录 / 读取 data.json ---------------- */
@@ -962,19 +1240,15 @@
 
     const token = $('loginToken').value.trim();
     const remember = $('loginRemember').checked;
-
-    if (!token) {
-      errEl.textContent = '请输入访问密钥 Token';
-      return;
-    }
-    if (!/^(github_pat_|ghp_)/.test(token)) {
-      // 不强制阻断，但提醒
-      errEl.textContent = '密钥格式看起来不像 GitHub Token，请确认是否粘贴正确。';
+    if (!token) { errEl.textContent = '请输入访问密钥 Token'; return; }
+    if (token.length < 10) {
+      errEl.textContent = '密钥长度看起来过短，请确认是否粘贴完整。';
       return;
     }
 
     state.token = token;
     state.remember = remember;
+    state.localDrafts = loadLocalDrafts();
 
     const lines = [];
     diagEl.hidden = false;
@@ -988,26 +1262,14 @@
         lines.push(`✅ 仓库：${repoInfo.full_name}（分支 ${state.branch}）`);
 
         diagEl.textContent = lines.join('\n') + '\n2/3 读取 data.json...';
-
         const file = await readDataFile();
-        let parsed = { posts: [] };
-        if (file.exists && file.text.trim()) {
-          try {
-            parsed = JSON.parse(file.text);
-          } catch (e) {
-            throw new Error(`data.json 不是合法 JSON：${e.message}`);
-          }
-          lines.push(`✅ 已读取 data.json（${file.text.length} 字符）`);
-        } else {
-          parsed = { posts: [] };
-          lines.push('ℹ️ data.json 不存在，已初始化为空列表；保存第一篇文章时会创建它');
-        }
+        if (!file.exists) lines.push('ℹ️ data.json 不存在，已初始化为空列表；发布第一篇文章时会创建它');
+        else lines.push(`✅ 已读取 data.json（${file.text.length} 字符）`);
 
-        state.data = normalizeData(parsed);
+        await applyRemoteData(file.text);
         state.connected = true;
-        lines.push(`✅ 共 ${state.data.posts.length} 篇文章`);
+        lines.push(`✅ 公开已发布 ${state.data.posts.length} 篇 · 本机草稿 ${state.localDrafts.length} 篇`);
 
-        // 保存密钥
         if (remember) {
           localStorage.setItem(LS_REMEMBER, JSON.stringify({ token, remember: true }));
           sessionStorage.removeItem(SS_TOKEN);
@@ -1017,6 +1279,7 @@
         }
 
         diagEl.textContent = lines.join('\n');
+        setConnectionState(true);
         await new Promise(r => setTimeout(r, 250));
 
         $('loginScreen').hidden = true;
@@ -1026,13 +1289,20 @@
       }, $('btnLogin'));
     } catch (e) {
       state.connected = false;
+      setConnectionState(false);
       errEl.textContent = describeError(e);
       diagEl.textContent = (lines.length ? lines.join('\n') + '\n' : '') + '❌ ' + describeError(e);
     }
   }
 
-  function logout() {
-    if (!confirm('退出登录并清除本机保存的密钥？')) return;
+  async function logout() {
+    const ok = await confirmDialog({
+      title: '退出登录',
+      message: '退出登录并清除本机保存的密钥？本机草稿会保留在浏览器中。',
+      okText: '退出登录',
+      okClass: 'warn'
+    });
+    if (!ok) return;
     localStorage.removeItem(LS_REMEMBER);
     sessionStorage.removeItem(SS_TOKEN);
     state.token = '';
@@ -1050,33 +1320,23 @@
     if (!state.connected) return;
     await withBusy(async () => {
       const file = await readDataFile();
-      if (!file.exists) {
-        state.data = normalizeData({ posts: [] });
-        toast('data.json 不存在，当前为空列表', 'info');
-      } else {
-        let parsed;
-        try {
-          parsed = JSON.parse(file.text || '{}');
-        } catch (e) {
-          throw new Error(`data.json 解析失败：${e.message}`);
-        }
-        state.data = normalizeData(parsed);
-        toast(`已重新读取 data.json（${state.data.posts.length} 篇）`, 'ok');
-      }
+      await applyRemoteData(file.exists ? file.text : '');
+      state.localDrafts = loadLocalDrafts();
+      setConnectionState(true);
+      toast(`已重新读取（${state.data.posts.length} 篇已发布 · ${state.localDrafts.length} 篇本机草稿）`, 'ok');
       renderPosts();
     }, $('btnRefresh'));
   }
 
   /* ---------------- 列表渲染 ---------------- */
   function sortedPosts() {
-    return [...state.data.posts].sort((a, b) => {
+    return [...state.data.posts, ...state.localDrafts].sort((a, b) => {
       const da = String(a.date || '');
       const db = String(b.date || '');
       if (da !== db) return db.localeCompare(da);
       return String(b.updatedAt || '').localeCompare(String(a.updatedAt || ''));
     });
   }
-
   function filteredPosts() {
     const q = state.search.trim().toLowerCase();
     return sortedPosts().filter(p => {
@@ -1091,10 +1351,11 @@
 
   function renderPosts() {
     const list = $('postsList');
-    const all = state.data.posts;
-    const pub = all.filter(p => !p.draft).length;
-    const draft = all.filter(p => p.draft).length;
-    $('summaryCount').textContent = `共 ${all.length} 篇 · 已发布 ${pub} · 草稿 ${draft}`;
+    const all = sortedPosts();
+    const pub = state.data.posts.length;
+    const draft = state.localDrafts.length;
+    $('summaryCount').textContent = `共 ${all.length} 篇 · 已发布 ${pub} · 本机草稿 ${draft}`;
+    $('draftNotice').hidden = draft === 0;
 
     const posts = filteredPosts();
     list.innerHTML = '';
@@ -1106,12 +1367,12 @@
       </div>`;
       return;
     }
-
     if (!posts.length) {
       list.innerHTML = '<div class="empty">没有符合条件的文章</div>';
       return;
     }
 
+    const frag = document.createDocumentFragment();
     posts.forEach(p => {
       const row = document.createElement('div');
       row.className = 'post-row';
@@ -1125,11 +1386,11 @@
       const title = document.createElement('span');
       title.className = 'post-title';
       title.textContent = p.title || p.slug;
-      title.onclick = () => openEditor(p.slug);
+      title.onclick = () => openEditor(p.slug, p.draft ? 'draft' : 'published');
 
       const status = document.createElement('span');
       status.className = 'badge ' + (p.draft ? 'draft' : 'pub');
-      status.textContent = p.draft ? '草稿' : '已发布';
+      status.textContent = p.draft ? '本机草稿' : '已发布';
 
       titleLine.append(title, status);
 
@@ -1145,7 +1406,6 @@
         sum.textContent = p.summary;
         main.appendChild(sum);
       }
-
       if (Array.isArray(p.tags) && p.tags.length) {
         const tagWrap = document.createElement('div');
         tagWrap.className = 'post-tags';
@@ -1162,22 +1422,26 @@
       actions.className = 'post-actions';
       const addBtn = (text, cls, fn) => {
         const b = document.createElement('button');
+        b.type = 'button';
         b.className = cls;
         b.textContent = text;
         b.onclick = fn;
         actions.appendChild(b);
       };
 
-      addBtn('编辑', 'btn primary small', () => openEditor(p.slug));
+      addBtn('编辑', 'btn primary small', () => openEditor(p.slug, p.draft ? 'draft' : 'published'));
       addBtn(p.draft ? '发布' : '转为草稿', 'btn ghost small', () => toggleDraft(p.slug));
-      addBtn('前台查看', 'btn ghost small', () => {
-        window.open(`./index.html#/post/${encodeURIComponent(p.slug)}`, '_blank', 'noopener');
-      });
+      if (!p.draft) {
+        addBtn('前台查看', 'btn ghost small', () => {
+          window.open(`./posts.html#/post/${encodeURIComponent(p.slug)}`, '_blank', 'noopener');
+        });
+      }
       addBtn('删除', 'btn danger small', () => deletePost(p.slug));
 
       row.append(main, actions);
-      list.appendChild(row);
+      frag.appendChild(row);
     });
+    list.appendChild(frag);
   }
 
   /* ---------------- 保存 data.json ---------------- */
@@ -1195,27 +1459,45 @@
         base64: utf8ToBase64(JSON.stringify(normalized, null, 2))
       }
     ];
-
     const commit = await atomicCommit(changes, message || 'Update data.json');
     state.data = normalized;
     return commit;
   }
 
   async function toggleDraft(slug) {
-    const post = state.data.posts.find(p => p.slug === slug);
+    const isDraft = state.localDrafts.some(p => p.slug === slug);
+    const post = isDraft
+      ? state.localDrafts.find(p => p.slug === slug)
+      : state.data.posts.find(p => p.slug === slug);
     if (!post) return;
-    if (!confirm(`确定将《${post.title || slug}》${post.draft ? '发布' : '转为草稿'}吗？`)) return;
+
+    const ok = await confirmDialog({
+      title: isDraft ? '发布文章' : '转为草稿',
+      message: isDraft
+        ? `确定将《${post.title || slug}》发布到公开站点吗？\n发布后会写入 data.json，并从本机草稿移除。`
+        : `确定将《${post.title || slug}》转为草稿吗？\n会从公开 data.json 撤下，仅保存在当前浏览器。`,
+      okText: isDraft ? '发布' : '转为草稿',
+      okClass: isDraft ? 'ok' : 'warn'
+    });
+    if (!ok) return;
 
     try {
       await withBusy(async () => {
-        const next = {
-          ...state.data,
-          posts: state.data.posts.map(p =>
-            p.slug === slug ? { ...p, draft: !p.draft, updatedAt: nowMinuteStr() } : p
-          )
-        };
-        const commit = await commitData(next, `${post.draft ? 'Publish' : 'Unpublish'} post: ${post.title || slug}`);
-        toast(`状态已更新 (${commit.sha.slice(0, 7)})`, 'ok');
+        if (isDraft) {
+          const conflict = state.data.posts.find(p => p.slug === slug);
+          if (conflict) throw new Error(`slug "${slug}" 已被已发布文章占用，请先修改 slug。`);
+          const published = Object.assign({}, post, { draft: false, updatedAt: nowMinuteStr() });
+          const next = { ...state.data, posts: [...state.data.posts, published] };
+          await commitData(next, `Publish post: ${published.title || slug}`);
+          removeLocalDraft(slug);
+          toast(`已发布 (${state.data.posts.length} 篇公开)`, 'ok');
+        } else {
+          const draft = Object.assign({}, post, { draft: true, updatedAt: nowMinuteStr() });
+          const next = { ...state.data, posts: state.data.posts.filter(p => p.slug !== slug) };
+          await commitData(next, `Unpublish post: ${post.title || slug}`);
+          upsertLocalDraft(draft);
+          toast('已转为本机草稿，公开站点不再显示', 'ok');
+        }
         renderPosts();
       });
     } catch (e) {
@@ -1223,19 +1505,35 @@
     }
   }
 
-  async function deletePost(slug) {
-    const post = state.data.posts.find(p => p.slug === slug);
+  async function deletePost(slug, skipConfirm = false) {
+    const isDraft = state.localDrafts.some(p => p.slug === slug);
+    const post = isDraft
+      ? state.localDrafts.find(p => p.slug === slug)
+      : state.data.posts.find(p => p.slug === slug);
     if (!post) return;
-    if (!confirm(`确定永久删除文章《${post.title || slug}》吗？\n将从 data.json 中移除，提交后无法撤销。`)) return;
+
+    if (!skipConfirm) {
+      const ok = await confirmDialog({
+        title: '删除文章',
+        message: isDraft
+          ? `确定删除本机草稿《${post.title || slug}》吗？删除后无法撤销。`
+          : `确定永久删除文章《${post.title || slug}》吗？\n将从 data.json 中移除，提交后无法撤销（可通过 GitHub commit 历史恢复）。`,
+        okText: '删除',
+        okClass: 'danger'
+      });
+      if (!ok) return;
+    }
 
     try {
       await withBusy(async () => {
-        const next = {
-          ...state.data,
-          posts: state.data.posts.filter(p => p.slug !== slug)
-        };
-        const commit = await commitData(next, `Delete post: ${post.title || slug}`);
-        toast(`已删除 (${commit.sha.slice(0, 7)})`, 'ok');
+        if (isDraft) {
+          removeLocalDraft(slug);
+          toast('本机草稿已删除', 'ok');
+        } else {
+          const next = { ...state.data, posts: state.data.posts.filter(p => p.slug !== slug) };
+          const commit = await commitData(next, `Delete post: ${post.title || slug}`);
+          toast(`已删除 (${commit.sha.slice(0, 7)})`, 'ok');
+        }
         renderPosts();
       });
     } catch (e) {
@@ -1244,6 +1542,13 @@
   }
 
   /* ---------------- 编辑器 ---------------- */
+  function editorSnapshot() {
+    return JSON.stringify([
+      $('postTitle').value, $('postSlug').value, $('postDate').value,
+      $('postTags').value, $('postCover').value, $('postSummary').value,
+      $('postDraft').checked, $('postContent').value, $('postMessage').value
+    ]);
+  }
   function resetEditor() {
     $('postTitle').value = '';
     $('postSlug').value = '';
@@ -1260,30 +1565,54 @@
     state.pendingUploads = [];
     updatePendingLabel();
   }
-
   function updatePendingLabel() {
     const n = state.pendingUploads.length;
-    $('pendingUploadsLabel').textContent = n ? `待上传图片 ${n} 张（保存时一起提交）` : '';
+    $('pendingUploadsLabel').textContent = n ? `待上传图片 ${n} 张（发布时一起提交）` : '';
+  }
+  function updateSlugField(editing) {
+    const slugInput = $('postSlug');
+    const isEdit = editing && editing.mode === 'edit';
+    slugInput.readOnly = isEdit;
+    $('slugHint').textContent = isEdit
+      ? '编辑模式不可修改 slug，以免已分享的链接失效'
+      : '创建后不可修改，避免已分享的链接失效';
+  }
+  function updateDraftLabel(isLocalDraft) {
+    $('postDraftLabel').textContent = isLocalDraft
+      ? '保存为本地草稿（仅本机可见；取消勾选则发布到公开站点）'
+      : '保存为本地草稿（仅本机可见，不进公开 data.json）';
+    $('commitHint').textContent = isLocalDraft
+      ? '本地草稿写入浏览器存储，不产生 GitHub commit · Ctrl/Cmd + S 保存'
+      : '快捷键：Ctrl/Cmd + S 保存，Ctrl/Cmd + B / I 格式化';
   }
 
   function openNewEditor() {
     resetEditor();
-    state.editing = { mode: 'new', originalSlug: '' };
+    state.editing = { mode: 'new', originalSlug: '', isDraft: false };
+    updateSlugField(state.editing);
+    updateDraftLabel(false);
     $('editorTitle').textContent = '新建文章';
     $('btnDeletePost').hidden = true;
     $('editorModal').classList.add('show');
-    document.body.classList.add('modal-open');
+    syncModalOpen();
+    state.editorBaseline = editorSnapshot();
     renderPreview();
     updateWordCount();
     $('postTitle').focus();
   }
 
-  function openEditor(slug) {
-    const post = state.data.posts.find(p => p.slug === slug);
+  function openEditor(slug, kind) {
+    const isDraft = kind === 'draft' ||
+      (kind !== 'published' && state.localDrafts.some(p => p.slug === slug));
+    const post = isDraft
+      ? state.localDrafts.find(p => p.slug === slug)
+      : state.data.posts.find(p => p.slug === slug);
     if (!post) return toast('文章不存在，请重新读取 data.json', 'err');
 
     resetEditor();
-    state.editing = { mode: 'edit', originalSlug: slug };
+    state.editing = { mode: 'edit', originalSlug: slug, isDraft };
+    updateSlugField(state.editing);
+    updateDraftLabel(isDraft);
 
     $('postTitle').value = post.title || '';
     $('postSlug').value = post.slug || '';
@@ -1291,42 +1620,62 @@
     $('postTags').value = (post.tags || []).join(', ');
     $('postCover').value = post.cover || '';
     $('postSummary').value = post.summary || '';
-    $('postDraft').checked = !!post.draft;
+    $('postDraft').checked = isDraft;
     $('postContent').value = post.content || '';
     $('postMessage').value = '';
 
-    $('editorTitle').textContent = '编辑文章';
+    $('editorTitle').textContent = isDraft ? '编辑本机草稿' : '编辑文章';
     $('btnDeletePost').hidden = false;
     $('editorModal').classList.add('show');
-    document.body.classList.add('modal-open');
+    syncModalOpen();
+    state.editorBaseline = editorSnapshot();
     renderPreview();
     updateWordCount();
+    $('postTitle').focus();
   }
 
-  function closeEditor() {
-    $('editorModal').classList.remove('show');
-    if (!document.querySelector('.modal.show')) {
-      document.body.classList.remove('modal-open');
+  async function closeEditor(force = false) {
+    if ($('editorModal').classList.contains('show') && !force &&
+        editorSnapshot() !== state.editorBaseline) {
+      const ok = await confirmDialog({
+        title: '放弃未保存的修改？',
+        message: '当前编辑内容尚未保存，关闭后将丢失这些改动。',
+        okText: '放弃修改',
+        okClass: 'danger'
+      });
+      if (!ok) return false;
     }
+    $('editorModal').classList.remove('show');
+    syncModalOpen();
+    state.pendingUploads = [];
+    state.editing = null;
+    return true;
   }
 
   function renderPreview() {
     const md = $('postContent').value || '';
     if (window.marked && window.DOMPurify) {
       try {
-        const html = window.marked.parse(md, { breaks: true, gfm: true });
-        $('postPreview').innerHTML = window.DOMPurify.sanitize(html, { USE_PROFILES: { html: true } });
+        const html = window.DOMPurify.sanitize(
+          window.marked.parse(md, MD_OPTIONS),
+          { USE_PROFILES: { html: true } }
+        );
+        const tpl = document.createElement('template');
+        tpl.innerHTML = html;
+        tpl.content.querySelectorAll('a').forEach(a => {
+          a.setAttribute('target', '_blank');
+          a.setAttribute('rel', 'noopener noreferrer');
+        });
+        $('postPreview').innerHTML = tpl.innerHTML;
         return;
       } catch (_) {}
     }
     $('postPreview').innerHTML = `<p>${escapeHtml(md).replace(/\n/g, '<br>')}</p>`;
   }
-
   function updateWordCount() {
     const len = ($('postContent').value || '').replace(/\s+/g, '').length;
     $('wordCount').textContent = `${len} 字`;
   }
-
   let previewTimer = null;
   $('postContent').addEventListener('input', () => {
     updateWordCount();
@@ -1350,69 +1699,130 @@
     renderPreview();
     updateWordCount();
   }
-
+  function applyMarkdown(type) {
+    const ta = $('postContent');
+    const start = ta.selectionStart;
+    const val = ta.value;
+    if (type === 'bold') insertAtCursor('**', '**', '粗体');
+    else if (type === 'italic') insertAtCursor('*', '*', '斜体');
+    else if (type === 'h2') insertAtCursor('\n## ', '\n', '标题');
+    else if (type === 'h3') insertAtCursor('\n### ', '\n', '标题');
+    else if (type === 'quote') insertAtCursor('\n> ', '\n', '引用内容');
+    else if (type === 'code') insertAtCursor('\n```\n', '\n```\n', '代码');
+    else if (type === 'link') insertAtCursor('[', '](https://example.com)', '链接文字');
+    else if (type === 'hr') {
+      ta.value = val.slice(0, start) + '\n\n---\n\n' + val.slice(start);
+      ta.focus();
+      renderPreview();
+      updateWordCount();
+    }
+  }
   document.querySelectorAll('[data-md]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const type = btn.dataset.md;
-      const ta = $('postContent');
-      const start = ta.selectionStart;
-      const val = ta.value;
-
-      if (type === 'bold') insertAtCursor('**', '**', '粗体');
-      else if (type === 'italic') insertAtCursor('*', '*', '斜体');
-      else if (type === 'h2') insertAtCursor('\n## ', '\n', '标题');
-      else if (type === 'h3') insertAtCursor('\n### ', '\n', '标题');
-      else if (type === 'quote') insertAtCursor('\n> ', '\n', '引用内容');
-      else if (type === 'code') insertAtCursor('\n```\n', '\n```\n', '代码');
-      else if (type === 'link') insertAtCursor('[', '](https://example.com)', '链接文字');
-      else if (type === 'hr') {
-        ta.value = val.slice(0, start) + '\n\n---\n\n' + val.slice(start);
-        ta.focus();
-        renderPreview();
-        updateWordCount();
-      }
-    });
+    btn.addEventListener('click', () => applyMarkdown(btn.dataset.md));
   });
 
-  /* ---------------- 图片暂存 ---------------- */
+  /* ---------------- 图片压缩与暂存 ---------------- */
+  function compressImage(file) {
+    return new Promise(resolve => {
+      if (file.type === 'image/gif' || !/^image\//.test(file.type)) {
+        resolve({ blob: file, mime: file.type || 'image/png' });
+        return;
+      }
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const scale = Math.min(1, MAX_IMAGE_EDGE / Math.max(img.naturalWidth, img.naturalHeight));
+          const w = Math.max(1, Math.round(img.naturalWidth * scale));
+          const h = Math.max(1, Math.round(img.naturalHeight * scale));
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          canvas.toBlob(blob => {
+            URL.revokeObjectURL(url);
+            if (blob && blob.size < file.size) {
+              resolve({ blob, mime: blob.type || 'image/webp' });
+            } else {
+              resolve({ blob: file, mime: file.type });
+            }
+          }, 'image/webp', 0.82);
+        } catch (_) {
+          URL.revokeObjectURL(url);
+          resolve({ blob: file, mime: file.type });
+        }
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); resolve({ blob: file, mime: file.type }); };
+      img.src = url;
+    });
+  }
+  function blobToBase64(blob) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const res = String(reader.result || '');
+        const idx = res.indexOf(',');
+        resolve(idx >= 0 ? res.slice(idx + 1) : res);
+      };
+      reader.onerror = () => reject(new Error('读取本地文件失败'));
+      reader.readAsDataURL(blob);
+    });
+  }
+
   async function stageImage(file) {
     if (!file) return null;
-    if (file.size > 20 * 1024 * 1024) throw new Error(`图片过大（>20MB）：${file.name}`);
-    const b64 = await fileToBase64(file);
-    const ext = (file.name.split('.').pop() || 'png').toLowerCase().replace(/[^a-z0-9]/g, '') || 'png';
+    if (file.size > MAX_IMAGE_SIZE) throw new Error(`图片过大（>10MB）：${file.name}`);
+    const { blob, mime } = await compressImage(file);
+    const base64 = await blobToBase64(blob);
+    const extMap = {
+      'image/webp': 'webp', 'image/jpeg': 'jpg', 'image/png': 'png',
+      'image/gif': 'gif', 'image/avif': 'avif'
+    };
+    const ext = extMap[mime] || (file.name.split('.').pop() || 'png').toLowerCase().replace(/[^a-z0-9]/g, '') || 'png';
     const safe = file.name.replace(/\.[^.]+$/, '').replace(/[^a-zA-Z0-9\-_]+/g, '-').replace(/-+/g, '-').slice(0, 40) || 'image';
     const now = new Date();
     const ym = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}`;
     const unique = `${now.getTime()}-${Math.floor(Math.random() * 9000 + 1000)}`;
     const path = `assets/images/${ym}/${unique}-${safe}.${ext}`;
-    state.pendingUploads.push({ path, base64: b64 });
+    const dataUri = `data:${mime};base64,${base64}`;
+    const item = { path, base64, dataUri, bytes: blob.size };
+    state.pendingUploads.push(item);
     updatePendingLabel();
-    return path;
+    return item;
+  }
+  /* 本地草稿用内联 data URI，发布时再替换为仓库路径 */
+  function imageRef(item, asDraft) {
+    return asDraft ? item.dataUri : item.path;
+  }
+  function isLocalDraftEditor() {
+    if (!state.editing) return false;
+    if (state.editing.mode === 'edit') return state.editing.isDraft;
+    return $('postDraft').checked;
   }
 
   $('btnUploadImages').addEventListener('click', () => {
     $('imageInput').value = '';
     $('imageInput').click();
   });
-
   $('imageInput').addEventListener('change', async e => {
     const files = Array.from(e.target.files || []);
     if (!files.length) return;
     try {
+      const refs = [];
       for (let i = 0; i < files.length; i++) {
-        toast(`暂存图片 ${i + 1}/${files.length}...`, 'info');
-        const path = await stageImage(files[i]);
+        toast(`压缩图片 ${i + 1}/${files.length}...`, 'info');
+        const item = await stageImage(files[i]);
         const alt = files[i].name.replace(/\.[^.]+$/, '');
-        insertAtCursor(`\n![${alt}](${path})\n`, '', '');
+        refs.push(`![${alt}](${imageRef(item, isLocalDraftEditor())})`);
       }
-      toast(`已插入 ${files.length} 张图片，保存时一起提交`, 'ok');
+      insertAtCursor('\n' + refs.join('\n\n') + '\n', '', '');
+      toast(`已插入 ${files.length} 张图片，发布时一起提交`, 'ok');
     } catch (err) {
       toast(err.message || '图片处理失败', 'err');
     } finally {
       e.target.value = '';
     }
   });
-
   $('btnUploadCover').addEventListener('click', () => {
     const input = document.createElement('input');
     input.type = 'file';
@@ -1421,10 +1831,10 @@
       const file = input.files && input.files[0];
       if (!file) return;
       try {
-        toast('暂存封面图...', 'info');
-        const path = await stageImage(file);
-        $('postCover').value = path;
-        toast('封面已暂存，保存时一起上传', 'ok');
+        toast('压缩封面图...', 'info');
+        const item = await stageImage(file);
+        $('postCover').value = imageRef(item, isLocalDraftEditor());
+        toast('封面已就绪，发布时一起上传', 'ok');
       } catch (err) {
         toast(err.message || '封面图失败', 'err');
       }
@@ -1432,80 +1842,112 @@
     input.click();
   });
 
-  /* ---------------- 保存文章到 data.json ---------------- */
-  async function savePost() {
-    $('editorError').textContent = '';
-
-    const title = $('postTitle').value.trim();
-    if (!title) {
-      $('editorError').textContent = '请填写文章标题';
-      return;
+  /* 发布时把草稿内联图片抽离为仓库文件，只提交实际被引用的图片 */
+  function resolvePendingImages(content, cover) {
+    let text = String(content || '');
+    let coverOut = String(cover || '');
+    const changes = [];
+    for (const item of state.pendingUploads) {
+      const used = text.indexOf(item.dataUri) !== -1 || coverOut === item.dataUri;
+      if (!used) continue;
+      text = text.split(item.dataUri).join(item.path);
+      if (coverOut === item.dataUri) coverOut = item.path;
+      changes.push({ action: 'upsert', path: item.path, base64: item.base64 });
     }
+    return { content: text, cover: coverOut, changes };
+  }
 
-    let slug = sanitizeSlug($('postSlug').value);
-    if (!slug) slug = makeAutoSlug();
-
+  /* ---------------- 保存文章 ---------------- */
+  function collectPostFields() {
+    const title = $('postTitle').value.trim();
+    const slug = sanitizeSlug($('postSlug').value);
     const date = $('postDate').value.trim() || todayStr();
-    const tags = $('postTags').value
-      .split(/[,，]/).map(s => s.trim()).filter(Boolean);
+    const tags = $('postTags').value.split(/[,，]/).map(s => s.trim()).filter(Boolean);
     const cover = $('postCover').value.trim();
     const content = $('postContent').value;
     let summary = $('postSummary').value.trim();
     if (!summary) summary = makeSummary(content, 140);
+    return { title, slug, date, tags, cover, content, summary };
+  }
+
+  async function savePost() {
+    $('editorError').textContent = '';
+    const fields = collectPostFields();
+    if (!fields.title) { $('editorError').textContent = '请填写文章标题'; return; }
+
+    const editing = state.editing || { mode: 'new', originalSlug: '', isDraft: false };
+    const originalSlug = editing.originalSlug;
+    const slug = fields.slug || originalSlug || makeAutoSlug();
     const draft = $('postDraft').checked;
     const updatedAt = nowMinuteStr();
 
-    const editing = state.editing || { mode: 'new', originalSlug: '' };
-    const originalSlug = editing.originalSlug;
-
-    // slug 冲突检查
-    const conflict = state.data.posts.find(p => p.slug === slug && p.slug !== originalSlug);
-    if (conflict) {
-      $('editorError').textContent = `slug "${slug}" 已被文章《${conflict.title || conflict.slug}》占用，请更换 slug。`;
+    const conflictPub = state.data.posts.find(p => p.slug === slug && p.slug !== originalSlug);
+    const conflictDraft = state.localDrafts.find(p => p.slug === slug && p.slug !== originalSlug);
+    if (conflictPub || conflictDraft) {
+      const conflict = conflictPub || conflictDraft;
+      $('editorError').textContent = `slug "${slug}" 已被${conflict.draft ? '本机草稿' : '文章'}《${conflict.title || conflict.slug}》占用，请更换 slug。`;
       return;
     }
 
-    const oldPost = originalSlug ? state.data.posts.find(p => p.slug === originalSlug) : null;
-    const postObj = {
-      slug,
-      title,
-      date,
-      updatedAt,
-      createdAt: (oldPost && oldPost.createdAt) || updatedAt,
-      tags,
-      summary,
-      cover,
-      draft,
-      content
-    };
+    const oldPost = originalSlug
+      ? (state.data.posts.find(p => p.slug === originalSlug) ||
+         state.localDrafts.find(p => p.slug === originalSlug))
+      : null;
 
-    let posts;
-    if (editing.mode === 'edit' && originalSlug) {
-      posts = state.data.posts.map(p => p.slug === originalSlug ? postObj : p);
-    } else {
-      posts = [...state.data.posts, postObj];
+    let content = fields.content;
+    let cover = fields.cover;
+    let extraChanges = [];
+    if (!draft) {
+      const resolved = resolvePendingImages(content, cover);
+      content = resolved.content;
+      cover = resolved.cover;
+      extraChanges = resolved.changes;
     }
 
-    const next = { ...state.data, posts };
-
-    const extraChanges = state.pendingUploads.map(u => ({
-      action: 'upsert', path: u.path, base64: u.base64
-    }));
-
-    const message = $('postMessage').value.trim() || (
-      draft ? `Save draft: ${title}` :
-      (editing.mode === 'edit' ? `Update post: ${title}` : `Publish post: ${title}`)
-    );
+    const postObj = Object.assign({}, oldPost || {}, {
+      slug,
+      title: fields.title,
+      date: fields.date,
+      updatedAt,
+      createdAt: (oldPost && oldPost.createdAt) || updatedAt,
+      tags: fields.tags,
+      summary: fields.summary,
+      cover,
+      draft,
+      content,
+      readingMinutes: readingMinutes(content)
+    });
 
     try {
-      await withBusy(async () => {
-        const commit = await commitData(next, message, extraChanges);
+      if (draft) {
+        if (!upsertLocalDraft(postObj)) return;
+        if (originalSlug && editing.isDraft === false) {
+          const next = { ...state.data, posts: state.data.posts.filter(p => p.slug !== originalSlug) };
+          await withBusy(async () => {
+            await commitData(next, `Unpublish post: ${postObj.title}`);
+          }, $('btnSavePost'));
+        }
         state.pendingUploads = [];
         updatePendingLabel();
-        closeEditor();
-        toast(`已保存到 data.json (${commit.sha.slice(0, 7)})，Pages 稍后更新`, 'ok');
+        await closeEditor(true);
         renderPosts();
-      }, $('btnSavePost'));
+        toast('已保存到本机草稿（不公开，未产生 commit）', 'ok');
+      } else {
+        const message = $('postMessage').value.trim() || (
+          editing.mode === 'edit' ? `Update post: ${postObj.title}` : `Publish post: ${postObj.title}`
+        );
+        await withBusy(async () => {
+          let posts = state.data.posts.filter(p => p.slug !== originalSlug);
+          posts.push(postObj);
+          const commit = await commitData({ ...state.data, posts }, message, extraChanges);
+          if (originalSlug) removeLocalDraft(originalSlug);
+          state.pendingUploads = [];
+          updatePendingLabel();
+          await closeEditor(true);
+          toast(`已保存到 data.json (${commit.sha.slice(0, 7)})，Pages 稍后更新`, 'ok');
+          renderPosts();
+        }, $('btnSavePost'));
+      }
     } catch (e) {
       $('editorError').textContent = describeError(e);
       handleError(e);
@@ -1513,13 +1955,34 @@
   }
 
   function openPreviewWindow() {
-    let slug = sanitizeSlug($('postSlug').value);
-    if (!slug && state.editing) slug = state.editing.originalSlug || '';
-    if (!slug) {
-      toast('请先填写 Slug 或保存后再预览', 'err');
-      return;
+    const fields = collectPostFields();
+    if (!fields.title) { toast('请先填写文章标题', 'err'); return; }
+    const editing = state.editing || { mode: 'new', originalSlug: '', isDraft: false };
+    const asDraft = $('postDraft').checked;
+    let content = fields.content;
+    let cover = fields.cover;
+    if (!asDraft) {
+      const resolved = resolvePendingImages(content, cover);
+      content = resolved.content;
+      cover = resolved.cover;
     }
-    window.open(`./index.html#/post/${encodeURIComponent(slug)}`, '_blank', 'noopener');
+    const preview = {
+      slug: fields.slug || editing.originalSlug || '(未命名)',
+      title: fields.title,
+      date: fields.date,
+      tags: fields.tags,
+      summary: fields.summary,
+      cover,
+      draft: asDraft,
+      content,
+      readingMinutes: readingMinutes(content)
+    };
+    try {
+      sessionStorage.setItem(SS_PREVIEW, JSON.stringify(preview));
+      window.open('./posts.html#/preview/local', '_blank', 'noopener');
+    } catch (_) {
+      toast('预览数据过大，请先压缩或保存草稿后再预览', 'err');
+    }
   }
 
   /* ---------------- 事件绑定 ---------------- */
@@ -1527,7 +1990,6 @@
   $('loginToken').addEventListener('keydown', e => {
     if (e.key === 'Enter') loginAndLoad();
   });
-
   $('btnLogout').addEventListener('click', logout);
   $('btnRefresh').addEventListener('click', reloadData);
   $('btnNewPost').addEventListener('click', openNewEditor);
@@ -1541,9 +2003,11 @@
     });
   });
 
+  let searchTimer = null;
   $('searchInput').addEventListener('input', e => {
     state.search = e.target.value;
-    renderPosts();
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(renderPosts, 120);
   });
 
   $('btnSavePost').addEventListener('click', savePost);
@@ -1551,20 +2015,55 @@
   $('btnDeletePost').addEventListener('click', async () => {
     const slug = state.editing && state.editing.originalSlug;
     if (!slug) return;
-    closeEditor();
-    await deletePost(slug);
+    const ok = await confirmDialog({
+      title: '删除文章',
+      message: state.editing.isDraft
+        ? `确定删除本机草稿《$($('postTitle').value || slug)}》吗？`
+        : `确定永久删除文章《$($('postTitle').value || slug)}》吗？\n将从 data.json 中移除，提交后无法撤销（可通过 GitHub commit 历史恢复）。`,
+      okText: '删除',
+      okClass: 'danger'
+    });
+    if (!ok) return;
+    await closeEditor(true);
+    await deletePost(slug, true);
   });
 
   document.querySelectorAll('[data-close="editorModal"]').forEach(b => {
-    b.addEventListener('click', closeEditor);
+    b.addEventListener('click', () => closeEditor(false));
   });
-
   $('editorModal').addEventListener('click', e => {
-    if (e.target === $('editorModal')) return; // 防止误关
+    if (e.target === $('editorModal')) closeEditor(false);
+  });
+  document.addEventListener('keydown', e => {
+    const editorOpen = $('editorModal').classList.contains('show');
+    const confirmOpen = $('confirmModal').classList.contains('show');
+    if (confirmOpen) {
+      if (e.key === 'Escape') $('confirmCancel').click();
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') $('confirmOk').click();
+      return;
+    }
+    if (!editorOpen) return;
+    const mod = e.ctrlKey || e.metaKey;
+    const key = e.key.toLowerCase();
+    if (mod && key === 's') { e.preventDefault(); savePost(); }
+    else if (mod && key === 'b') { e.preventDefault(); applyMarkdown('bold'); }
+    else if (mod && key === 'i') { e.preventDefault(); applyMarkdown('italic'); }
+    else if (e.key === 'Escape') { e.preventDefault(); closeEditor(false); }
+  });
+  $('postDraft').addEventListener('change', () => {
+    updateDraftLabel(isLocalDraftEditor());
+  });
+  window.addEventListener('beforeunload', e => {
+    if ($('editorModal').classList.contains('show') &&
+        editorSnapshot() !== state.editorBaseline) {
+      e.preventDefault();
+      e.returnValue = '';
+    }
   });
 
   /* ---------------- 启动 ---------------- */
   function init() {
+    state.localDrafts = loadLocalDrafts();
     let saved = null;
     try { saved = JSON.parse(localStorage.getItem(LS_REMEMBER) || 'null'); } catch (_) {}
     const sessionToken = sessionStorage.getItem(SS_TOKEN);
@@ -1583,7 +2082,6 @@
       $('loginToken').focus();
     }
   }
-
   init();
 </script>
 </body>

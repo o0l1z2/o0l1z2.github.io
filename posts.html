@@ -41,15 +41,8 @@
     }
     p { margin: 20px 0; }
     ul, ol { list-style: none; padding: 0; }
-    a {
-      color: inherit;
-      text-decoration: none;
-      background-color: transparent;
-    }
-    img, svg, video, canvas, audio, iframe, embed, object {
-      display: block;
-      max-width: 100%;
-    }
+    a { color: inherit; text-decoration: none; background-color: transparent; }
+    img, svg, video, canvas, audio, iframe, embed, object { display: block; max-width: 100%; }
     button, input, optgroup, select, textarea {
       font: inherit;
       color: inherit;
@@ -68,7 +61,6 @@
     }
     button { cursor: pointer; }
     button:disabled { cursor: not-allowed; }
-
     input[type="search"]::-webkit-search-decoration,
     input[type="search"]::-webkit-search-cancel-button,
     input[type="search"]::-webkit-search-results-button,
@@ -77,440 +69,487 @@
       appearance: none;
       display: none;
     }
-    input[type="number"]::-webkit-inner-spin-button,
-    input[type="number"]::-webkit-outer-spin-button {
-      -webkit-appearance: none;
-      margin: 0;
-    }
-    input[type="number"] {
-      -moz-appearance: textfield;
-      appearance: textfield;
-    }
-    button::-moz-focus-inner,
-    input::-moz-focus-inner { border: 0; padding: 0; }
-    textarea { resize: vertical; }
+    button::-moz-focus-inner, input::-moz-focus-inner { border: 0; padding: 0; }
     table { border-collapse: collapse; border-spacing: 0; }
     fieldset { border: 0; margin: 0; padding: 0; }
     [hidden] { display: none !important; }
-    :focus-visible { outline: 2px solid #99A3BA; outline-offset: 2px; }
+    :focus-visible { outline: 2px solid var(--bp-muted); outline-offset: 2px; }
 
-    /* ========== Fonts ========== */
-    @font-face {
-      font-family: 'icomoon';
-      src:
-        url('assets/fonts/icomoon.ttf?mrs7x8') format('truetype'),
-        url('assets/fonts/icomoon.woff?mrs7x8') format('woff'),
-        url('assets/fonts/icomoon.svg?mrs7x8#icomoon') format('svg');
-      font-weight: normal;
-      font-style: normal;
-    }
-    [class^="icon-"], [class*=" icon-"] {
-      font-family: 'icomoon' !important;
-      line-height: 1;
-    }
-
-    /* ========== 全局浅色/深色基础 ========== */
-    html { background-color: white; }
-    body { color: #333; }
-    a { color: #333; }
-    h1 { color: #222; }
-
-    @media (prefers-color-scheme: dark) {
-      html { background: #121621; }
-      body { color: #6C7486; }
-      a { color: #99A3BA; }
-      h1 { color: #E4ECFA; }
-    }
-
-    /* ========== 文章页变量 ========== */
-    body.bp-page-body,
-    #articleOverlay {
-      --bp-bg: #ffffff;
+    /* ========== 卡片流配色令牌 ========== */
+    body.bp-page-body, #articleOverlay {
+      --bp-page: #f4f5f7;
       --bp-card: #ffffff;
-      --bp-text: #333333;
-      --bp-heading: #222222;
-      --bp-muted: #666666;
-      --bp-border: #eeeeee;
-      --bp-soft: #f6f6f6;
-      --bp-link: #222222;
-      --bp-code-bg: #1e1e1e;
-      --bp-code-text: #f1f1f1;
+      --bp-soft: #f7f8fa;
+      --bp-title: #2c3038;
+      --bp-text: #454b55;
+      --bp-meta: #9096a0;
+      --bp-border: #e8eaee;
+      --bp-link: #2f5fd0;
+      --bp-code-bg: #1c2130;
+      --bp-code-text: #eef2f9;
+      --bp-shadow: 0 2px 12px rgba(20, 24, 34, .04);
+      --bp-glass-bg: rgba(255, 255, 255, .56);
+      --bp-glass-bg-scrolled: rgba(255, 255, 255, .74);
+      --bp-glass-edge: rgba(255, 255, 255, .78);
+      --bp-glass-line: rgba(20, 24, 34, .07);
+      --bp-glass-shadow: 0 6px 28px rgba(20, 24, 34, .07), inset 0 1px 0 rgba(255, 255, 255, .85);
+      --bp-glass-shadow-scrolled: 0 10px 32px rgba(20, 24, 34, .11), inset 0 1px 0 rgba(255, 255, 255, .9);
+      --bp-glass-btn: rgba(255, 255, 255, .48);
+      --bp-glass-btn-hover: rgba(255, 255, 255, .78);
+      --bp-glass-btn-active: rgba(255, 255, 255, .88);
+      --bp-glass-btn-edge: rgba(255, 255, 255, .75);
+      --bp-heading: var(--bp-title);
+      --bp-muted: var(--bp-meta);
+      --bp-faint: var(--bp-meta);
+      --bp-border-strong: var(--bp-border);
+      --bp-bg: var(--bp-page);
       color-scheme: light;
     }
-    body.bp-page-body {
-      background: var(--bp-bg);
-      color: var(--bp-text);
-      text-align: left;
-      min-height: 100vh;
-    }
+    html { background-color: #f4f5f7; }
+    body { color: #454b55; }
+    a { color: #2c3038; }
+    h1 { color: #2c3038; }
+    ::selection { background: #2c3038; color: #ffffff; }
 
     @media (prefers-color-scheme: dark) {
-      body.bp-page-body,
-      #articleOverlay {
-        --bp-bg: #121621;
-        --bp-card: #171c2a;
-        --bp-text: #b8c1d4;
-        --bp-heading: #E4ECFA;
-        --bp-muted: #6C7486;
-        --bp-border: #242836;
-        --bp-soft: #1a2030;
-        --bp-link: #99A3BA;
+      html { background: #0f131c; }
+      body { color: #c3cbd9; }
+      a { color: #eef2fa; }
+      h1 { color: #eef2fa; }
+      ::selection { background: #e4ebf7; color: #121621; }
+      body.bp-page-body, #articleOverlay {
+        --bp-page: #0f131c;
+        --bp-card: #171c28;
+        --bp-soft: #1e2432;
+        --bp-title: #eef2fa;
+        --bp-text: #c3cbd9;
+        --bp-meta: #7e889b;
+        --bp-border: #2a3142;
+        --bp-link: #8fb2ff;
         --bp-code-bg: #0b0e17;
-        --bp-code-text: #E4ECFA;
+        --bp-code-text: #e4ecfa;
+        --bp-shadow: 0 2px 12px rgba(0, 0, 0, .25);
+        --bp-glass-bg: rgba(23, 28, 40, .58);
+        --bp-glass-bg-scrolled: rgba(23, 28, 40, .78);
+        --bp-glass-edge: rgba(255, 255, 255, .14);
+        --bp-glass-line: rgba(255, 255, 255, .09);
+        --bp-glass-shadow: 0 8px 28px rgba(0, 0, 0, .28), inset 0 1px 0 rgba(255, 255, 255, .14);
+        --bp-glass-shadow-scrolled: 0 12px 36px rgba(0, 0, 0, .42), inset 0 1px 0 rgba(255, 255, 255, .18);
+        --bp-glass-btn: rgba(255, 255, 255, .08);
+        --bp-glass-btn-hover: rgba(255, 255, 255, .15);
+        --bp-glass-btn-active: rgba(255, 255, 255, .22);
+        --bp-glass-btn-edge: rgba(255, 255, 255, .14);
+        --bp-heading: var(--bp-title);
+        --bp-muted: var(--bp-meta);
+        --bp-faint: var(--bp-meta);
+        --bp-border-strong: var(--bp-border);
+        --bp-bg: var(--bp-page);
         color-scheme: dark;
       }
     }
 
-    /* ========== 文章列表区域 ========== */
-    .blog-posts-section {
+    /* ========== 站点栏（液态玻璃） ========== */
+    .bp-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--bp-glass-bg);
+      -webkit-backdrop-filter: blur(22px) saturate(180%) brightness(1.03);
+      backdrop-filter: blur(22px) saturate(180%) brightness(1.03);
+      border-bottom: 1px solid var(--bp-glass-line);
+      box-shadow: var(--bp-glass-shadow);
+      transition: background .3s ease, box-shadow .3s ease, border-color .3s ease;
+    }
+    .bp-topbar::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(180deg, var(--bp-glass-edge) 0%, transparent 48%),
+        radial-gradient(120% 150% at 14% -55%, var(--bp-glass-edge) 0%, transparent 62%);
+      opacity: .55;
+    }
+    .bp-topbar.scrolled {
+      background: var(--bp-glass-bg-scrolled);
+      box-shadow: var(--bp-glass-shadow-scrolled);
+    }
+    .bp-topbar-inner {
       position: relative;
-      width: 100%;
-      min-height: 100vh;
-      background: var(--bp-bg);
-      padding: 46px 18px 72px;
-      text-align: left;
-    }
-    .bp-inner {
-      max-width: 860px;
+      z-index: 1;
+      max-width: 760px;
       margin: 0 auto;
-    }
-    .bp-header {
+      padding: 12px 16px;
       display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
-      gap: 16px;
-      flex-wrap: wrap;
-      margin-bottom: 20px;
+      align-items: center;
+      gap: 12px;
     }
-    .bp-heading {
-      margin: 0;
-      font-size: 24px;
-      font-weight: 500;
-      letter-spacing: .04em;
-      color: var(--bp-heading);
-      line-height: 1.3;
+    .bp-site-link {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      color: inherit;
+      text-decoration: none;
+      min-width: 0;
     }
-    .bp-subtitle {
-      margin: 6px 0 0;
-      color: var(--bp-muted);
-      font-size: 13px;
+    .bp-site-avatar {
+      width: 40px;
+      height: 40px;
+      flex: none;
+      border-radius: 6px;
+      background: #2c3038;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: -.02em;
     }
+    @media (prefers-color-scheme: dark) {
+      .bp-site-avatar { background: #e4ebf7; color: #121621; }
+    }
+    .bp-site-name {
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--bp-title);
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .bp-topbar-spacer { flex: 1; }
+    .bp-icon-btn {
+      position: relative;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--bp-title);
+      border: 1px solid var(--bp-glass-btn-edge);
+      background: var(--bp-glass-btn);
+      -webkit-backdrop-filter: blur(10px) saturate(160%);
+      backdrop-filter: blur(10px) saturate(160%);
+      box-shadow: inset 0 1px 0 var(--bp-glass-edge), 0 1px 4px rgba(20, 24, 34, .05);
+      cursor: pointer;
+      transition: color .22s ease, background .22s ease, border-color .22s ease,
+        transform .22s ease, box-shadow .22s ease;
+    }
+    .bp-icon-btn:hover {
+      background: var(--bp-glass-btn-hover);
+      transform: translateY(-1px);
+      box-shadow: inset 0 1px 0 var(--bp-glass-edge), 0 3px 10px rgba(20, 24, 34, .09);
+    }
+    .bp-icon-btn:active { transform: scale(.94); }
+    .bp-icon-btn[aria-expanded="true"] {
+      background: var(--bp-glass-btn-active);
+      border-color: var(--bp-glass-edge);
+    }
+    .bp-icon-btn:focus-visible { outline: 2px solid var(--bp-link); outline-offset: 2px; }
+    .bp-icon-btn svg {
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: opacity .2s ease, transform .28s cubic-bezier(.2, .8, .2, 1);
+    }
+    .bp-icon-btn .bp-icon-search { opacity: 1; transform: rotate(0) scale(1); }
+    .bp-icon-btn .bp-icon-close { opacity: 0; transform: rotate(-90deg) scale(.6); }
+    .bp-icon-btn[aria-expanded="true"] .bp-icon-search { opacity: 0; transform: rotate(90deg) scale(.6); }
+    .bp-icon-btn[aria-expanded="true"] .bp-icon-close { opacity: 1; transform: rotate(0) scale(1); }
+
+    /* 默认收起的筛选面板（与导航栏同块玻璃） */
+    .bp-filter-panel {
+      position: relative;
+      z-index: 1;
+      display: none;
+      border-top: 1px solid var(--bp-glass-line);
+      padding: 14px 16px;
+    }
+    .bp-filter-panel.open { display: block; }
+    .bp-filter-inner { max-width: 760px; margin: 0 auto; }
     .bp-tools {
       display: flex;
       align-items: center;
       gap: 8px;
     }
     .bp-search {
-      background: var(--bp-card);
+      flex: 1;
+      min-width: 0;
+      background: var(--bp-soft);
       border: 1px solid var(--bp-border);
-      color: var(--bp-text);
-      border-radius: 999px;
-      padding: 7px 14px;
-      font-size: 13px;
+      color: var(--bp-title);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 14px;
       outline: none;
-      width: 200px;
       box-shadow: none;
       -webkit-appearance: none;
       appearance: none;
+      transition: border-color .18s;
     }
-    .bp-search::placeholder {
-      color: var(--bp-muted);
-      opacity: .85;
+    .bp-search::placeholder { color: var(--bp-meta); }
+    .bp-search:focus { border-color: var(--bp-meta); }
+    .bp-clear {
+      font-size: 13px;
+      color: var(--bp-meta);
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--bp-border);
+      background: var(--bp-card);
+      flex: none;
     }
-    .bp-search:focus {
-      border-color: var(--bp-heading);
-    }
-
+    .bp-clear:hover { color: var(--bp-title); }
     .bp-tag-bar {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      margin-bottom: 22px;
+      margin-top: 12px;
     }
     .bp-tag-pill {
-      background: transparent;
+      background: var(--bp-soft);
       border: 1px solid var(--bp-border);
-      color: var(--bp-muted);
-      border-radius: 999px;
-      padding: 4px 12px;
-      font-size: 12px;
+      color: var(--bp-meta);
+      border-radius: 8px;
+      padding: 5px 12px;
+      font-size: 13px;
       cursor: pointer;
-      transition: .15s;
+      transition: .18s;
       box-shadow: none;
       -webkit-appearance: none;
       appearance: none;
     }
-    .bp-tag-pill:hover {
-      border-color: var(--bp-heading);
-      color: var(--bp-heading);
-    }
+    .bp-tag-pill:hover { color: var(--bp-title); }
     .bp-tag-pill.active {
-      background: var(--bp-heading);
-      border-color: var(--bp-heading);
-      color: var(--bp-bg);
+      background: var(--bp-title);
+      border-color: var(--bp-title);
+      color: var(--bp-card);
     }
 
-    .bp-post-list {
-      display: grid;
-      gap: 14px;
+    /* ========== 文章卡片流 ========== */
+    .blog-posts-section {
+      position: relative;
+      width: 100%;
+      min-height: 100vh;
+      background: var(--bp-page);
+      padding: 18px 14px 56px;
+      text-align: left;
     }
+    .bp-inner { max-width: 760px; margin: 0 auto; }
+    .bp-post-list { display: grid; gap: 16px; }
     .bp-post-card {
+      display: block;
       background: var(--bp-card);
-      border: 1px solid var(--bp-border);
-      border-radius: 14px;
-      padding: 18px 20px;
-      cursor: pointer;
-      transition: transform .18s, border-color .18s, box-shadow .18s;
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto;
-      gap: 16px;
-      align-items: center;
+      border-radius: 16px;
+      padding: 28px 26px 30px;
+      color: inherit;
+      text-decoration: none;
+      box-shadow: var(--bp-shadow);
+      transition: transform .18s, box-shadow .18s;
     }
     .bp-post-card:hover {
-      transform: translateY(-2px);
-      border-color: #d8d8d8;
-      box-shadow: 0 10px 26px rgba(0, 0, 0, .05);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(20, 24, 34, .08);
     }
-    @media (prefers-color-scheme: dark) {
-      .bp-post-card:hover {
-        border-color: #3a4356;
-        box-shadow: 0 10px 26px rgba(0, 0, 0, .35);
-      }
-    }
-    .bp-post-main { min-width: 0; }
-    .bp-post-meta {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      align-items: center;
-      color: var(--bp-muted);
-      font-size: 12px;
-      margin-bottom: 6px;
-    }
-    .bp-dot { opacity: .45; }
     .bp-post-title {
-      margin: 0 0 6px;
-      font-size: 17px;
+      margin: 0 0 14px;
+      font-size: clamp(23px, 5.4vw, 29px);
       font-weight: 500;
-      line-height: 1.45;
-      color: var(--bp-heading);
+      line-height: 1.38;
+      color: var(--bp-title);
       word-break: break-word;
     }
-    .bp-post-card:hover .bp-post-title {
-      text-decoration: underline;
-      text-underline-offset: 3px;
+    .bp-post-meta {
+      color: var(--bp-meta);
+      font-size: 14.5px;
+      line-height: 1.7;
+      margin-bottom: 18px;
     }
+    .bp-meta-sep { margin: 0 6px; opacity: .55; }
     .bp-post-summary {
       margin: 0;
-      color: var(--bp-muted);
-      font-size: 13.5px;
-      line-height: 1.65;
+      color: var(--bp-text);
+      font-size: 16.5px;
+      line-height: 1.8;
       display: -webkit-box;
-      -webkit-line-clamp: 2;
+      -webkit-line-clamp: 3;
       -webkit-box-orient: vertical;
       overflow: hidden;
     }
-    .bp-post-tags {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 9px;
-    }
-    .bp-mini-tag {
-      font-size: 11px;
-      border: 1px solid var(--bp-border);
-      color: var(--bp-muted);
-      border-radius: 999px;
-      padding: 1px 8px;
-      line-height: 1.6;
-    }
     .bp-post-cover {
-      width: 128px;
-      height: 86px;
-      border-radius: 10px;
+      width: 100%;
+      max-height: 260px;
       object-fit: cover;
+      border-radius: 10px;
       display: block;
-      background: var(--bp-soft);
+      margin-top: 18px;
     }
-
-    .bp-empty,
-    .bp-loading,
-    .bp-error {
-      text-align: center;
-      padding: 42px 16px;
-      color: var(--bp-muted);
+    .bp-more-wrap { text-align: center; margin-top: 24px; }
+    .bp-more-btn {
+      border: 1px solid var(--bp-border);
       background: var(--bp-card);
-      border: 1px dashed var(--bp-border);
-      border-radius: 14px;
+      color: var(--bp-meta);
+      border-radius: 8px;
+      padding: 9px 22px;
       font-size: 13.5px;
+      cursor: pointer;
+      box-shadow: var(--bp-shadow);
+      transition: .18s;
+    }
+    .bp-more-btn:hover { color: var(--bp-title); }
+
+    .bp-empty, .bp-loading, .bp-error {
+      text-align: center;
+      padding: 46px 16px;
+      color: var(--bp-meta);
+      background: var(--bp-card);
+      border-radius: 16px;
+      box-shadow: var(--bp-shadow);
+      font-size: 14px;
     }
     .bp-error {
       text-align: left;
       white-space: pre-wrap;
-      color: #b91c1c;
-      border-color: #fecaca;
-      background: #fef2f2;
+      color: #b42318;
+      background: #fef3f2;
+      box-shadow: none;
     }
     @media (prefers-color-scheme: dark) {
-      .bp-error {
-        color: #fecaca;
-        border-color: #7f1d1d;
-        background: #450a0a;
-      }
-    }
-
-    .bp-footer-actions {
-      margin-top: 26px;
-      display: flex;
-      justify-content: center;
-      gap: 18px;
-      flex-wrap: wrap;
-    }
-    .bp-footer-link {
-      color: var(--bp-muted);
-      font-size: 12.5px;
-      text-decoration: none;
-      border-bottom: 1px solid transparent;
-      cursor: pointer;
-      background: none;
-      border-top: none;
-      border-left: none;
-      border-right: none;
-      padding: 0;
-    }
-    .bp-footer-link:hover {
-      color: var(--bp-heading);
-      border-color: var(--bp-muted);
+      .bp-error { color: #fda29b; background: #351413; }
     }
 
     /* 回到顶部 */
     #bpFloatTop {
       position: fixed;
-      right: 16px;
-      bottom: 20px;
+      right: 18px;
+      bottom: 22px;
       z-index: 90;
       border: 1px solid var(--bp-border);
       background: var(--bp-card);
-      color: var(--bp-text);
-      border-radius: 999px;
+      color: var(--bp-meta);
+      border-radius: 10px;
       padding: 8px 14px;
-      font-size: 12.5px;
+      font-size: 13px;
       cursor: pointer;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, .12);
+      box-shadow: var(--bp-shadow);
       opacity: 0;
+      visibility: hidden;
       pointer-events: none;
       transform: translateY(8px);
-      transition: opacity .2s, transform .2s;
+      transition: opacity .2s, transform .2s, visibility .2s, color .2s;
     }
     #bpFloatTop.show {
       opacity: 1;
+      visibility: visible;
       pointer-events: auto;
       transform: translateY(0);
     }
-    #bpFloatTop:hover {
-      border-color: var(--bp-heading);
-    }
+    #bpFloatTop:hover { color: var(--bp-title); }
 
     /* ========== 文章详情 ========== */
+    .bp-read-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 2px;
+      width: 0;
+      background: var(--bp-heading);
+      z-index: 1000;
+      transition: width .08s linear;
+    }
     .blog-article-overlay {
       position: fixed;
       inset: 0;
       z-index: 999;
       overflow-y: auto;
+      overscroll-behavior: contain;
       -webkit-overflow-scrolling: touch;
-      padding: 24px 16px 60px;
+      padding: 18px 14px 64px;
       background: var(--bp-bg);
       text-align: left;
     }
-    .blog-article-overlay[hidden] {
-      display: none !important;
-    }
-    .bp-article-shell {
-      max-width: 780px;
-      margin: 0 auto;
-    }
+    .blog-article-overlay[hidden] { display: none !important; }
+    .bp-article-shell { max-width: 760px; margin: 0 auto; }
     .bp-article-topbar {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 12px;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
     .bp-back-btn {
-      border: 1px solid var(--bp-border);
+      border: 1px solid transparent;
       background: var(--bp-card);
-      color: var(--bp-text);
-      border-radius: 10px;
-      padding: 7px 13px;
-      font-size: 13px;
+      color: var(--bp-meta);
+      border-radius: 8px;
+      padding: 7px 14px;
+      font-size: 13.5px;
       cursor: pointer;
+      box-shadow: var(--bp-shadow);
+      transition: color .18s;
     }
-    .bp-back-btn:hover {
-      border-color: var(--bp-heading);
-      color: var(--bp-heading);
-    }
-    .bp-article-slug {
-      color: var(--bp-muted);
-      font-size: 12px;
-      word-break: break-all;
-    }
+    .bp-back-btn:hover { color: var(--bp-title); }
+    .bp-article-slug { color: var(--bp-meta); font-size: 12px; word-break: break-all; }
+
     .bp-article-card {
       background: var(--bp-card);
-      border: 1px solid var(--bp-border);
-      border-radius: 18px;
-      padding: 30px 32px;
+      border-radius: 16px;
+      padding: 28px 26px 34px;
+      box-shadow: var(--bp-shadow);
     }
+    .bp-article-head { text-align: left; margin-bottom: 26px; }
     .bp-article-card h1 {
-      margin: 0 0 10px;
-      font-size: clamp(23px, 4vw, 30px);
-      line-height: 1.3;
-      font-weight: 600;
-      color: var(--bp-heading);
+      margin: 0 0 14px;
+      font-size: clamp(23px, 5.4vw, 29px);
+      line-height: 1.38;
+      font-weight: 500;
+      color: var(--bp-title);
     }
     .bp-article-meta {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 7px;
-      align-items: center;
-      color: var(--bp-muted);
-      font-size: 12.5px;
-      margin-bottom: 14px;
+      color: var(--bp-meta);
+      font-size: 14.5px;
+      line-height: 1.7;
+      margin-bottom: 12px;
     }
     .bp-article-tags {
       display: flex;
       flex-wrap: wrap;
+      justify-content: flex-start;
       gap: 6px;
-      margin-bottom: 18px;
     }
     .bp-article-cover {
       width: 100%;
       max-height: 360px;
       object-fit: cover;
-      border-radius: 12px;
-      margin: 4px 0 20px;
+      border-radius: 10px;
+      margin: 0 0 32px;
       display: block;
     }
-    .bp-draft-banner {
-      background: #fef3c7;
-      color: #92400e;
-      border: 1px solid #fcd34d;
-      border-radius: 10px;
+    .bp-preview-banner {
+      background: var(--warn-bg, #fef3c7);
+      color: var(--warn, #92400e);
+      border: 1px solid var(--warn-line, #fcd34d);
+      border-radius: 8px;
       padding: 9px 12px;
       font-size: 13px;
-      margin-bottom: 14px;
+      margin-bottom: 20px;
     }
     @media (prefers-color-scheme: dark) {
-      .bp-draft-banner {
-        background: #451a03;
-        color: #fde68a;
-        border-color: #78350f;
-      }
+      .bp-preview-banner { background: #451a03; color: #fde68a; border-color: #78350f; }
     }
 
-    /* Markdown 正文 */
+    /* Markdown 正文（与后台 marked + DOMPurify 渲染一致） */
     .bp-markdown-body {
+      max-width: 720px;
+      margin: 0 auto;
       font-size: 16px;
-      line-height: 1.85;
+      line-height: 1.9;
       word-break: break-word;
       color: var(--bp-text);
     }
@@ -519,11 +558,13 @@
     .bp-markdown-body h1,
     .bp-markdown-body h2,
     .bp-markdown-body h3,
-    .bp-markdown-body h4 {
+    .bp-markdown-body h4,
+    .bp-markdown-body h5,
+    .bp-markdown-body h6 {
       color: var(--bp-heading);
-      line-height: 1.35;
-      margin: 1.5em 0 .6em;
-      font-weight: 600;
+      line-height: 1.4;
+      margin: 1.8em 0 .7em;
+      font-weight: 500;
     }
     .bp-markdown-body h1 { font-size: 25px; }
     .bp-markdown-body h2 {
@@ -532,136 +573,227 @@
       border-bottom: 1px solid var(--bp-border);
     }
     .bp-markdown-body h3 { font-size: 18px; }
-    .bp-markdown-body p { margin: .95em 0; }
+    .bp-markdown-body p { margin: 1em 0; }
     .bp-markdown-body a {
       color: var(--bp-link);
       text-decoration: underline;
-      text-underline-offset: 2px;
+      text-underline-offset: 3px;
     }
+    .bp-markdown-body a:hover { opacity: .8; }
     .bp-markdown-body img {
       max-width: 100%;
-      border-radius: 10px;
+      border-radius: 8px;
       display: block;
-      margin: 16px auto;
+      margin: 22px auto;
     }
     .bp-markdown-body blockquote {
-      margin: 1.1em 0;
-      padding: 8px 14px;
-      border-left: 3px solid var(--bp-muted);
+      margin: 1.3em 0;
+      padding: 8px 16px;
+      border-left: 2px solid var(--bp-border-strong);
       color: var(--bp-muted);
       background: var(--bp-soft);
       border-radius: 0 8px 8px 0;
     }
     .bp-markdown-body blockquote p { margin: .4em 0; }
-    .bp-markdown-body ul {
-      list-style: disc;
-      padding-left: 1.4em;
-      margin: .9em 0;
-    }
-    .bp-markdown-body ol {
-      list-style: decimal;
-      padding-left: 1.4em;
-      margin: .9em 0;
-    }
-    .bp-markdown-body li { margin: .3em 0; }
-    .bp-markdown-body hr {
-      border: none;
-      border-top: 1px solid var(--bp-border);
-      margin: 2em 0;
-    }
+    .bp-markdown-body ul { list-style: disc; padding-left: 1.5em; margin: 1em 0; }
+    .bp-markdown-body ol { list-style: decimal; padding-left: 1.5em; margin: 1em 0; }
+    .bp-markdown-body li { margin: .35em 0; }
+    .bp-markdown-body li > ul, .bp-markdown-body li > ol { margin: .3em 0; }
+    .bp-markdown-body li.task-list-item { list-style: none; margin-left: -1.3em; }
+    .bp-markdown-body li.task-list-item input[type="checkbox"] { margin-right: .4em; accent-color: var(--bp-heading); }
+    .bp-markdown-body hr { border: none; border-top: 1px solid var(--bp-border); margin: 2em 0; }
     .bp-markdown-body code {
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: .92em;
+      font-size: .9em;
     }
     .bp-markdown-body :not(pre) > code {
       background: var(--bp-soft);
       padding: 2px 6px;
-      border-radius: 6px;
+      border-radius: 5px;
+      color: var(--bp-heading);
     }
+    .bp-code-wrap {
+      margin: 1.3em 0;
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--bp-code-bg);
+      color: var(--bp-code-text);
+    }
+    .bp-code-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 14px;
+      font-size: 11.5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      color: rgba(255, 255, 255, .55);
+      border-bottom: 1px solid rgba(255, 255, 255, .08);
+    }
+    .bp-code-copy {
+      font-size: 11px;
+      color: rgba(255, 255, 255, .65);
+      border: 1px solid rgba(255, 255, 255, .18);
+      border-radius: 5px;
+      padding: 1px 8px;
+      cursor: pointer;
+      transition: .18s;
+    }
+    .bp-code-copy:hover { color: #fff; border-color: rgba(255, 255, 255, .45); }
     .bp-markdown-body pre {
       background: var(--bp-code-bg);
       color: var(--bp-code-text);
-      padding: 15px;
-      border-radius: 12px;
+      padding: 14px 16px;
       overflow: auto;
       font-size: 13.5px;
-      line-height: 1.65;
-      margin: 1.1em 0;
+      line-height: 1.7;
+      margin: 0;
     }
-    .bp-markdown-body pre code {
-      background: transparent;
-      padding: 0;
-      color: inherit;
+    .bp-markdown-body pre code { background: transparent; padding: 0; color: inherit; }
+    .bp-table-wrap { width: 100%; overflow-x: auto; margin: 1.3em 0; }
+    .bp-markdown-body table {
+      width: 100%;
+      font-size: 14.5px;
     }
+    .bp-markdown-body th, .bp-markdown-body td {
+      border: 1px solid var(--bp-border);
+      padding: 7px 12px;
+      text-align: left;
+    }
+    .bp-markdown-body th { background: var(--bp-soft); color: var(--bp-heading); font-weight: 600; }
+
+    /* 上一篇 / 下一篇 */
+    .bp-article-nav {
+      max-width: 760px;
+      margin: 20px auto 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .bp-nav-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 14px 16px;
+      background: var(--bp-card);
+      border: 1px solid var(--bp-border);
+      border-radius: 8px;
+      color: var(--bp-muted);
+      font-size: 13px;
+      transition: border-color .18s, background .18s;
+    }
+    .bp-nav-item:hover { border-color: var(--bp-border-strong); background: var(--bp-soft); }
+    .bp-nav-item.next { text-align: right; }
+    .bp-nav-label { font-size: 11px; color: var(--bp-faint); }
+    .bp-nav-title { color: var(--bp-heading); font-weight: 600; word-break: break-word; }
+    .bp-nav-item:hover .bp-nav-title { color: var(--bp-link); }
 
     @media (max-width: 600px) {
-      .blog-posts-section { padding: 32px 14px 64px; }
-      .bp-post-card { padding: 14px; }
+      .bp-topbar-inner { padding: 11px 14px; }
+      .blog-posts-section { padding: 22px 14px 60px; }
+      .bp-post-card { padding: 15px 16px; gap: 12px; }
       .bp-post-cover { width: 92px; height: 68px; }
-      .bp-search { width: 140px; }
-      .bp-article-card { padding: 20px 16px; }
-      .blog-article-overlay { padding: 14px 10px 40px; }
+      .bp-search { width: 160px; }
+      .blog-article-overlay { padding: 16px 12px 56px; }
+      .bp-article-card { padding: 22px 18px 26px; }
+      .bp-article-nav { grid-template-columns: 1fr; }
+      .bp-nav-item.next { text-align: left; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
     }
   </style>
 </head>
 
 <body class="bp-page-body">
-  <section id="posts" class="blog-posts-section" aria-label="文章列表">
-    <div class="bp-inner">
-      <div class="bp-header">
-        <div>
-          <h2 class="bp-heading">文章</h2>
-          <p class="bp-subtitle" id="bpSubtitle">正在加载 data.json...</p>
-        </div>
+  <header class="bp-topbar">
+    <div class="bp-topbar-inner">
+      <a class="bp-site-link" href="./index.html" aria-label="返回首页 o0l1z2">
+        <span class="bp-site-avatar" aria-hidden="true">o</span>
+        <span class="bp-site-name">o0l1z2</span>
+      </a>
+      <span class="bp-topbar-spacer"></span>
+      <button class="bp-icon-btn" id="bpSearchToggle" type="button" aria-label="搜索与筛选" aria-expanded="false" aria-controls="bpFilterPanel">
+        <svg class="bp-icon-search" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M16.5 16.5 21 21"></path></svg>
+        <svg class="bp-icon-close" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18"></path><path d="M18 6 6 18"></path></svg>
+      </button>
+    </div>
+    <div class="bp-filter-panel" id="bpFilterPanel">
+      <div class="bp-filter-inner">
         <div class="bp-tools">
           <input class="bp-search" id="bpSearch" type="search" placeholder="搜索文章..." aria-label="搜索文章">
+          <button class="bp-clear" id="bpClearFilters" type="button" hidden>清空</button>
         </div>
+        <div class="bp-tag-bar" id="bpTagBar" aria-label="标签筛选"></div>
+        <p class="bp-subtitle" id="bpSubtitle" hidden>正在加载 data.json...</p>
       </div>
+    </div>
+  </header>
 
-      <div class="bp-tag-bar" id="bpTagBar"></div>
-
+  <section id="posts" class="blog-posts-section" aria-label="文章列表">
+    <div class="bp-inner">
       <div class="bp-post-list" id="bpPostList">
-        <div class="bp-loading">正在加载文章...</div>
+        <div class="bp-loading" role="status">正在加载文章...</div>
       </div>
 
-      <div class="bp-footer-actions">
-        <a class="bp-footer-link" href="./index.html">返回首页</a>
-        <a class="bp-footer-link" href="./admin.html">管理后台</a>
+      <div class="bp-more-wrap" id="bpMoreWrap" hidden>
+        <button class="bp-more-btn" id="bpMoreBtn" type="button">显示更多</button>
       </div>
     </div>
   </section>
 
-  <button id="bpFloatTop" type="button">↑ 顶部</button>
+  <div class="bp-read-progress" id="bpReadProgress" aria-hidden="true"></div>
+  <button id="bpFloatTop" type="button" aria-label="回到顶部">↑ 顶部</button>
 
-  <div class="blog-article-overlay" id="articleOverlay" hidden>
+  <div class="blog-article-overlay" id="articleOverlay" role="dialog" aria-modal="true" aria-label="文章详情" hidden>
     <div class="bp-article-shell">
       <div class="bp-article-topbar">
-        <button class="bp-back-btn" id="bpCloseArticle" type="button">返回文章列表</button>
+        <button class="bp-back-btn" id="bpCloseArticle" type="button">← 返回列表</button>
         <span class="bp-article-slug" id="bpArticleSlug"></span>
       </div>
       <article class="bp-article-card" id="bpArticleBox"></article>
+      <nav class="bp-article-nav" id="bpArticleNav" aria-label="上一篇与下一篇"></nav>
     </div>
   </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js"
+          integrity="sha384-948ahk4ZmxYVYOc+rxN1H2gM1EJ2Duhp7uHtZ4WSLkV4Vtx5MUqnV+l7u9B+jFv+"
+          crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"
+          integrity="sha384-JEyTNhjM6R1ElGoJns4U2Ln4ofPcqzSsynQkmEc/KGy6336qAZl70tDLufbkla+3"
+          crossorigin="anonymous"></script>
   <script>
     (function () {
       'use strict';
+
+      var PAGE_SIZE = 20;
+      var MD_OPTIONS = { gfm: true, breaks: true };
 
       var state = {
         posts: [],
         published: [],
         activeTag: '',
-        search: ''
+        search: '',
+        visibleCount: PAGE_SIZE,
+        openedFromList: false,
+        lastFocused: null
       };
 
       var $postList = document.getElementById('bpPostList');
       var $subtitle = document.getElementById('bpSubtitle');
       var $tagBar = document.getElementById('bpTagBar');
       var $search = document.getElementById('bpSearch');
+      var $clearFilters = document.getElementById('bpClearFilters');
+      var $searchToggle = document.getElementById('bpSearchToggle');
+      var $filterPanel = document.getElementById('bpFilterPanel');
+      var $moreWrap = document.getElementById('bpMoreWrap');
+      var $moreBtn = document.getElementById('bpMoreBtn');
       var $overlay = document.getElementById('articleOverlay');
       var $articleBox = document.getElementById('bpArticleBox');
       var $articleSlug = document.getElementById('bpArticleSlug');
+      var $closeArticle = document.getElementById('bpCloseArticle');
       var $floatTop = document.getElementById('bpFloatTop');
+      var $readProgress = document.getElementById('bpReadProgress');
+      var $articleNav = document.getElementById('bpArticleNav');
 
       function escapeHtml(str) {
         return String(str == null ? '' : str).replace(/[&<>"']/g, function (c) {
@@ -676,17 +808,18 @@
       }
 
       function safeUrl(url) {
-        var u = String(url || '').trim();
+        var u = String(url || '').trim().replace(/[\u0000-\u001F\u007F]/g, '');
         if (!u) return '';
-        if (/^(javascript|vbscript):/i.test(u)) return '';
-        if (/^data:/i.test(u) && !/^data:image\//i.test(u)) return '';
+        if (/^(javascript|vbscript|file):/i.test(u)) return '';
+        if (/^data:/i.test(u) && !/^data:image\/(png|jpe?g|gif|webp|avif);base64,/i.test(u)) return '';
         return u;
       }
 
       function resolveAsset(path) {
         if (!path) return '';
         var p = String(path).trim();
-        if (/^https?:\/\//i.test(p) || /^data:image\//i.test(p) || p.charAt(0) === '/') return p;
+        if (/^https?:\/\//i.test(p) || /^\/\//.test(p) ||
+            /^data:image\//i.test(p) || p.charAt(0) === '/') return p;
         return './' + p.replace(/^\.?\//, '');
       }
 
@@ -702,189 +835,82 @@
           .trim();
       }
 
-      function readingMinutes(content) {
-        var len = stripMarkdown(content).replace(/\s+/g, '').length;
+      function readingMinutes(post) {
+        var cached = Number(post.readingMinutes);
+        if (cached > 0 && isFinite(cached)) return cached;
+        var len = stripMarkdown(post.content).replace(/\s+/g, '').length;
         return Math.max(1, Math.ceil(len / 400));
       }
 
-      function inlineMd(raw) {
-        var tokens = [];
-
-        function addToken(html) {
-          tokens.push(html);
-          return '\u0000T' + (tokens.length - 1) + '\u0000';
-        }
-
-        var s = String(raw || '');
-
-        s = s.replace(/`([^`]+)`/g, function (_, code) {
-          return addToken('<code>' + escapeHtml(code) + '</code>');
-        });
-
-        s = s.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, function (_, alt, url) {
-          var u = safeUrl(url);
-          if (!u) return addToken(escapeHtml(alt));
-          return addToken(
-            '<img src="' + escapeHtml(resolveAsset(u)) +
-            '" alt="' + escapeHtml(alt) + '" loading="lazy">'
-          );
-        });
-
-        s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, function (_, text, url) {
-          var u = safeUrl(url);
-          if (!u) return addToken(escapeHtml(text));
-          return addToken(
-            '<a href="' + escapeHtml(u) +
-            '" target="_blank" rel="noopener noreferrer">' +
-            escapeHtml(text) + '</a>'
-          );
-        });
-
-        s = escapeHtml(s);
-        s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
-        s = s.replace(/__([^_]+)__/g, '<strong>$1</strong>');
-        s = s.replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em>$2</em>');
-        s = s.replace(/~~([^~]+)~~/g, '<del>$1</del>');
-        s = s.replace(/\n/g, '<br>');
-
-        s = s.replace(/\u0000T(\d+)\u0000/g, function (_, idx) {
-          return tokens[Number(idx)] || '';
-        });
-
-        return s;
-      }
-
-      function renderTextBlocks(text) {
-        var lines = String(text || '').split('\n');
-        var html = [];
-        var i = 0;
-        var n = lines.length;
-
-        while (i < n) {
-          var line = lines[i];
-
-          if (/^\s*$/.test(line)) {
-            i++;
-            continue;
-          }
-
-          var hm = line.match(/^(#{1,6})\s+(.*)$/);
-          if (hm) {
-            var level = hm[1].length;
-            html.push('<h' + level + '>' + inlineMd(hm[2].trim()) + '</h' + level + '>');
-            i++;
-            continue;
-          }
-
-          if (/^(\s*([-*_])\s*){3,}$/.test(line)) {
-            html.push('<hr>');
-            i++;
-            continue;
-          }
-
-          if (/^\s*>\s?/.test(line)) {
-            var qLines = [];
-            while (i < n && /^\s*>\s?/.test(lines[i])) {
-              qLines.push(lines[i].replace(/^\s*>\s?/, ''));
-              i++;
-            }
-            html.push('<blockquote>' + renderTextBlocks(qLines.join('\n')) + '</blockquote>');
-            continue;
-          }
-
-          if (/^\s*[-*+]\s+/.test(line)) {
-            var ulItems = [];
-            while (i < n && /^\s*[-*+]\s+/.test(lines[i])) {
-              ulItems.push(lines[i].replace(/^\s*[-*+]\s+/, ''));
-              i++;
-            }
-            html.push('<ul>' + ulItems.map(function (it) {
-              return '<li>' + inlineMd(it) + '</li>';
-            }).join('') + '</ul>');
-            continue;
-          }
-
-          if (/^\s*\d+\.\s+/.test(line)) {
-            var olItems = [];
-            while (i < n && /^\s*\d+\.\s+/.test(lines[i])) {
-              olItems.push(lines[i].replace(/^\s*\d+\.\s+/, ''));
-              i++;
-            }
-            html.push('<ol>' + olItems.map(function (it) {
-              return '<li>' + inlineMd(it) + '</li>';
-            }).join('') + '</ol>');
-            continue;
-          }
-
-          var paraLines = [];
-          while (
-            i < n &&
-            !/^\s*$/.test(lines[i]) &&
-            !/^(#{1,6})\s+/.test(lines[i]) &&
-            !/^(\s*([-*_])\s*){3,}$/.test(lines[i]) &&
-            !/^\s*>\s?/.test(lines[i]) &&
-            !/^\s*[-*+]\s+/.test(lines[i]) &&
-            !/^\s*\d+\.\s+/.test(lines[i])
-          ) {
-            paraLines.push(lines[i]);
-            i++;
-          }
-
-          if (paraLines.length) {
-            html.push('<p>' + inlineMd(paraLines.join('\n')) + '</p>');
-          } else {
-            i++;
-          }
-        }
-
-        return html.join('\n');
-      }
-
+      /* 与后台编辑器共用 marked + DOMPurify，保证预览与前台一致 */
       function renderMarkdown(md) {
         if (!md) return '';
-        var text = String(md).replace(/\r\n?/g, '\n');
-        var parts = [];
-        var codeRe = /```([a-zA-Z0-9_\-]*)\n([\s\S]*?)```/g;
-        var last = 0;
-        var m;
-
-        while ((m = codeRe.exec(text)) !== null) {
-          if (m.index > last) {
-            parts.push({ type: 'text', value: text.slice(last, m.index) });
+        var html = '';
+        if (window.marked && window.DOMPurify) {
+          try {
+            html = window.DOMPurify.sanitize(
+              window.marked.parse(String(md), MD_OPTIONS),
+              { USE_PROFILES: { html: true } }
+            );
+          } catch (_) {
+            html = '<p>' + escapeHtml(md).replace(/\n/g, '<br>') + '</p>';
           }
-          parts.push({ type: 'code', lang: m[1], value: m[2] });
-          last = codeRe.lastIndex;
+        } else {
+          html = '<p>' + escapeHtml(md).replace(/\n/g, '<br>') + '</p>';
         }
 
-        if (last < text.length) {
-          parts.push({ type: 'text', value: text.slice(last) });
-        }
-
-        return parts.map(function (part) {
-          if (part.type === 'code') {
-            return '<pre><code class="lang-' + escapeHtml(part.lang || '') + '">' +
-              escapeHtml(part.value.replace(/\n$/, '')) +
-              '</code></pre>';
-          }
-          return renderTextBlocks(part.value);
-        }).join('\n');
+        var tpl = document.createElement('template');
+        tpl.innerHTML = html;
+        Array.prototype.forEach.call(tpl.content.querySelectorAll('a'), function (a) {
+          var u = safeUrl(a.getAttribute('href'));
+          if (!u) { a.removeAttribute('href'); return; }
+          a.setAttribute('href', u);
+          a.setAttribute('target', '_blank');
+          a.setAttribute('rel', 'noopener noreferrer');
+        });
+        Array.prototype.forEach.call(tpl.content.querySelectorAll('img'), function (img) {
+          var u = safeUrl(img.getAttribute('src'));
+          if (!u) { img.remove(); return; }
+          img.setAttribute('src', resolveAsset(u));
+          if (!img.hasAttribute('loading')) img.setAttribute('loading', 'lazy');
+        });
+        /* 代码块加语言标签与复制按钮 */
+        Array.prototype.forEach.call(tpl.content.querySelectorAll('pre'), function (pre) {
+          var code = pre.querySelector('code');
+          var lang = code ? String(code.className || '').replace(/^language-/, '') : '';
+          var wrap = document.createElement('div');
+          wrap.className = 'bp-code-wrap';
+          var head = document.createElement('div');
+          head.className = 'bp-code-head';
+          var label = document.createElement('span');
+          label.textContent = lang || 'code';
+          var copy = document.createElement('button');
+          copy.type = 'button';
+          copy.className = 'bp-code-copy';
+          copy.textContent = '复制';
+          copy.setAttribute('aria-label', '复制代码');
+          head.append(label, copy);
+          pre.parentNode.replaceChild(wrap, pre);
+          wrap.append(head, pre);
+        });
+        Array.prototype.forEach.call(tpl.content.querySelectorAll('table'), function (table) {
+          var wrap = document.createElement('div');
+          wrap.className = 'bp-table-wrap';
+          table.parentNode.replaceChild(wrap, table);
+          wrap.append(table);
+        });
+        return tpl.innerHTML;
       }
 
       function normalizeData(raw) {
-        var posts = [];
-
-        if (Array.isArray(raw)) {
-          posts = raw;
-        } else if (raw && typeof raw === 'object') {
-          posts = Array.isArray(raw.posts) ? raw.posts : [];
-        }
-
+        var posts = Array.isArray(raw) ? raw : (raw && Array.isArray(raw.posts) ? raw.posts : []);
         return posts
           .filter(function (p) {
-            return p && typeof p === 'object' && p.slug;
+            /* 前台绝不读草稿：即便旧 data.json 中残留也不会泄露 */
+            return p && typeof p === 'object' && p.slug && !p.draft;
           })
           .map(function (p) {
-            return {
+            return Object.assign({}, p, {
               slug: String(p.slug),
               title: String(p.title || p.slug),
               date: String(p.date || ''),
@@ -892,16 +918,17 @@
               tags: Array.isArray(p.tags) ? p.tags.map(String).filter(Boolean) : [],
               summary: String(p.summary || ''),
               cover: String(p.cover || ''),
-              draft: !!p.draft,
+              draft: false,
               content: String(p.content || '')
-            };
+            });
           });
       }
 
       function loadData() {
-        $postList.innerHTML = '<div class="bp-loading">正在加载文章...</div>';
+        $postList.innerHTML = '<div class="bp-loading" role="status">正在加载文章...</div>';
 
-        fetch('./data.json?t=' + Date.now(), { cache: 'no-store' })
+        /* no-cache 走条件请求：ETag 命中时只返回 304，兼顾实时性与带宽 */
+        fetch('./data.json', { cache: 'no-cache' })
           .then(function (res) {
             if (res.status === 404) return { posts: [] };
             if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -909,14 +936,12 @@
           })
           .then(function (raw) {
             state.posts = normalizeData(raw);
-            state.published = state.posts
-              .filter(function (p) { return !p.draft; })
-              .sort(function (a, b) {
-                var da = String(a.date || '');
-                var db = String(b.date || '');
-                if (da !== db) return db.localeCompare(da);
-                return String(b.updatedAt || '').localeCompare(String(a.updatedAt || ''));
-              });
+            state.published = state.posts.slice().sort(function (a, b) {
+              var da = String(a.date || '');
+              var db = String(b.date || '');
+              if (da !== db) return db.localeCompare(da);
+              return String(b.updatedAt || '').localeCompare(String(a.updatedAt || ''));
+            });
 
             renderTags();
             renderList();
@@ -925,14 +950,13 @@
           .catch(function (err) {
             $postList.innerHTML =
               '<div class="bp-error">data.json 加载失败：' + escapeHtml(err.message || err) +
-              '\n请确认仓库根目录存在合法的 data.json，或通过 admin.html 发布文章。</div>';
+              '\n请确认仓库根目录存在合法的 data.json。</div>';
             $subtitle.textContent = '加载失败';
           });
       }
 
       function collectTags() {
         var map = {};
-
         state.published.forEach(function (p) {
           (p.tags || []).forEach(function (t) {
             var name = String(t || '').trim();
@@ -940,7 +964,6 @@
             map[name] = (map[name] || 0) + 1;
           });
         });
-
         return Object.keys(map)
           .map(function (k) { return [k, map[k]]; })
           .sort(function (a, b) {
@@ -953,40 +976,43 @@
         var tags = collectTags();
         if (!tags.length) return;
 
-        var allBtn = document.createElement('button');
-        allBtn.className = 'bp-tag-pill' + (state.activeTag === '' ? ' active' : '');
-        allBtn.textContent = '全部 (' + state.published.length + ')';
-        allBtn.onclick = function () {
+        function makePill(text, active, onClick) {
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'bp-tag-pill' + (active ? ' active' : '');
+          btn.textContent = text;
+          btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+          btn.onclick = onClick;
+          $tagBar.appendChild(btn);
+        }
+
+        makePill('全部 (' + state.published.length + ')', state.activeTag === '', function () {
           state.activeTag = '';
+          state.visibleCount = PAGE_SIZE;
           renderTags();
           renderList();
-        };
-        $tagBar.appendChild(allBtn);
+        });
 
         tags.forEach(function (item) {
           var tag = item[0];
           var count = item[1];
-          var btn = document.createElement('button');
-          btn.className = 'bp-tag-pill' + (state.activeTag === tag ? ' active' : '');
-          btn.textContent = tag + ' (' + count + ')';
-          btn.onclick = function () {
+          makePill(tag + ' (' + count + ')', state.activeTag === tag, function () {
             state.activeTag = state.activeTag === tag ? '' : tag;
+            state.visibleCount = PAGE_SIZE;
             renderTags();
             renderList();
-          };
-          $tagBar.appendChild(btn);
+          });
         });
       }
 
       function filteredPosts() {
         var q = state.search.trim().toLowerCase();
-
         return state.published.filter(function (p) {
-          if (state.activeTag && (p.tags || []).indexOf(state.activeTag) === -1) {
-            return false;
-          }
+          if (state.activeTag && (p.tags || []).indexOf(state.activeTag) === -1) return false;
           if (!q) return true;
-          var hay = [p.title, p.summary, p.slug].concat(p.tags || []).join(' ').toLowerCase();
+          /* 搜索覆盖标题、摘要、slug、标签与正文 */
+          var hay = [p.title, p.summary, p.slug, stripMarkdown(p.content)]
+            .concat(p.tags || []).join(' ').toLowerCase();
           return hay.indexOf(q) !== -1;
         });
       }
@@ -995,177 +1021,337 @@
         $postList.innerHTML = '';
         var total = state.published.length;
         var posts = filteredPosts();
+        var filtered = !!(state.activeTag || state.search);
 
+        $clearFilters.hidden = !filtered;
         $subtitle.textContent = total
           ? ('共 ' + total + ' 篇文章' +
+             (posts.length !== total ? ' · 筛选出 ' + posts.length + ' 篇' : '') +
              (state.activeTag ? ' · 标签：' + state.activeTag : '') +
              (state.search ? ' · 搜索：' + state.search : ''))
           : '还没有发布文章';
 
         if (!total) {
-          $postList.innerHTML =
-            '<div class="bp-empty">还没有文章。<br>打开 <a href="./admin.html">admin.html</a> 输入密钥登录并发布第一篇文章。</div>';
+          $postList.innerHTML = '<div class="bp-empty">还没有文章。</div>';
+          $moreWrap.hidden = true;
           return;
         }
 
         if (!posts.length) {
           $postList.innerHTML = '<div class="bp-empty">没有符合条件的文章。</div>';
+          $moreWrap.hidden = true;
           return;
         }
 
-        posts.forEach(function (p) {
-          var card = document.createElement('article');
+        var slice = posts.slice(0, state.visibleCount);
+        var frag = document.createDocumentFragment();
+
+        slice.forEach(function (p) {
+          var card = document.createElement('a');
           card.className = 'bp-post-card';
-          card.onclick = function () {
-            location.hash = '#/post/' + encodeURIComponent(p.slug);
-          };
+          card.href = '#/post/' + encodeURIComponent(p.slug);
+          card.onclick = function () { state.openedFromList = true; };
 
           var summary = p.summary || stripMarkdown(p.content).slice(0, 140) || '点击阅读全文';
-
-          var tagsHtml = (p.tags && p.tags.length)
-            ? '<div class="bp-post-tags">' +
-                p.tags.map(function (t) {
-                  return '<span class="bp-mini-tag">' + escapeHtml(t) + '</span>';
-                }).join('') +
-              '</div>'
-            : '';
-
+          var metaParts = [];
+          if (p.date) metaParts.push('<span>发表于 ' + escapeHtml(p.date) + '</span>');
+          (p.tags || []).forEach(function (t) {
+            metaParts.push('<span class="bp-meta-sep">|</span><span>' + escapeHtml(t) + '</span>');
+          });
+          if (p.updatedAt && p.updatedAt !== p.date) {
+            metaParts.push('<span class="bp-meta-sep">|</span><span>更新于 ' + escapeHtml(p.updatedAt) + '</span>');
+          }
           var coverHtml = p.cover
-            ? '<img class="bp-post-cover" src="' + escapeHtml(resolveAsset(p.cover)) +
+            ? '<img class="bp-post-cover" src="' + escapeHtml(resolveAsset(safeUrl(p.cover))) +
               '" alt="' + escapeHtml(p.title) + '" loading="lazy" onerror="this.remove()">'
             : '';
 
           card.innerHTML =
-            '<div class="bp-post-main">' +
-              '<div class="bp-post-meta">' +
-                (p.date ? '<span>' + escapeHtml(p.date) + '</span>' : '') +
-                (p.updatedAt && p.updatedAt !== p.date
-                  ? '<span class="bp-dot">·</span><span>更新 ' + escapeHtml(p.updatedAt) + '</span>'
-                  : '') +
-                '<span class="bp-dot">·</span><span>' + readingMinutes(p.content) + ' 分钟阅读</span>' +
-              '</div>' +
-              '<h3 class="bp-post-title">' + escapeHtml(p.title) + '</h3>' +
-              '<p class="bp-post-summary">' + escapeHtml(summary) + '</p>' +
-              tagsHtml +
-            '</div>' +
+            '<h2 class="bp-post-title">' + escapeHtml(p.title) + '</h2>' +
+            '<div class="bp-post-meta">' + metaParts.join('') + '</div>' +
+            '<p class="bp-post-summary">' + escapeHtml(summary) + '</p>' +
             coverHtml;
 
-          $postList.appendChild(card);
+          frag.appendChild(card);
         });
+
+        $postList.appendChild(frag);
+
+        var rest = posts.length - slice.length;
+        $moreWrap.hidden = rest <= 0;
+        if (rest > 0) $moreBtn.textContent = '显示更多（还有 ' + rest + ' 篇）';
       }
 
-      function openOverlay(slug) {
-        var post = null;
-
-        for (var i = 0; i < state.posts.length; i++) {
-          if (state.posts[i].slug === slug) {
-            post = state.posts[i];
-            break;
-          }
-        }
-
+      function renderArticle(post, previewMode) {
+        if ($overlay.hidden) state.lastFocused = document.activeElement;
         $overlay.hidden = false;
         $overlay.scrollTop = 0;
         document.body.style.overflow = 'hidden';
 
-        if (!post) {
-          $articleSlug.textContent = '';
-          $articleBox.innerHTML =
-            '<div class="bp-error">文章不存在：' + escapeHtml(slug) +
-            '\n可能尚未发布、已被删除，或只存在于草稿中。</div>';
-          return;
-        }
-
         var title = post.title || post.slug;
-        document.title = title + ' - o0l1z2';
+        document.title = title + (previewMode ? '（本地预览） - o0l1z2' : ' - o0l1z2');
         $articleSlug.textContent = post.slug;
 
-        var parts = [];
-
-        if (post.draft) {
-          parts.push('<div class="bp-draft-banner">草稿预览：该文章尚未发布到公开列表。</div>');
-        }
-
-        parts.push('<h1>' + escapeHtml(title) + '</h1>');
-
         var meta = [];
-        if (post.date) meta.push('<span>' + escapeHtml(post.date) + '</span>');
+        if (post.date) meta.push('<span>发表于 ' + escapeHtml(post.date) + '</span>');
+        (post.tags || []).forEach(function (t) {
+          meta.push('<span class="bp-meta-sep">|</span><span>' + escapeHtml(t) + '</span>');
+        });
         if (post.updatedAt && post.updatedAt !== post.date) {
-          meta.push('<span class="bp-dot">·</span><span>更新 ' + escapeHtml(post.updatedAt) + '</span>');
+          meta.push('<span class="bp-meta-sep">|</span><span>更新于 ' + escapeHtml(post.updatedAt) + '</span>');
         }
-        meta.push('<span class="bp-dot">·</span><span>' + readingMinutes(post.content) + ' 分钟阅读</span>');
-        parts.push('<div class="bp-article-meta">' + meta.join('') + '</div>');
 
-        if (post.tags && post.tags.length) {
+        var parts = [];
+        if (previewMode) {
           parts.push(
-            '<div class="bp-article-tags">' +
-              post.tags.map(function (t) {
-                return '<span class="bp-mini-tag">' + escapeHtml(t) + '</span>';
-              }).join('') +
-            '</div>'
+            '<div class="bp-preview-banner">本地预览：仅当前浏览器可见，未发布到公开站点。</div>'
           );
         }
-
+        var head = ['<h1>' + escapeHtml(title) + '</h1>'];
+        head.push('<div class="bp-article-meta">' + meta.join('') + '</div>');
+        parts.push('<div class="bp-article-head">' + head.join('') + '</div>');
         if (post.cover) {
           parts.push(
-            '<img class="bp-article-cover" src="' + escapeHtml(resolveAsset(post.cover)) +
+            '<img class="bp-article-cover" src="' +
+            escapeHtml(resolveAsset(safeUrl(post.cover))) +
             '" alt="' + escapeHtml(title) + '" onerror="this.remove()">'
           );
         }
-
         parts.push('<div class="bp-markdown-body">' + renderMarkdown(post.content) + '</div>');
 
         $articleBox.innerHTML = parts.join('\n');
+        renderArticleNav(post.slug, previewMode);
+        $closeArticle.focus();
+        updateFloatButton();
+      }
+
+      function renderArticleNav(slug, previewMode) {
+        $articleNav.innerHTML = '';
+        if (previewMode) return;
+        var idx = -1;
+        for (var i = 0; i < state.published.length; i++) {
+          if (state.published[i].slug === slug) { idx = i; break; }
+        }
+        if (idx === -1) return;
+        var prev = state.published[idx + 1];  // 已按日期倒序
+        var next = state.published[idx - 1];
+        var html = '';
+        if (prev) {
+          html += '<a class="bp-nav-item prev" href="#/post/' + encodeURIComponent(prev.slug) + '">' +
+            '<span class="bp-nav-label">← 上一篇</span>' +
+            '<span class="bp-nav-title">' + escapeHtml(prev.title || prev.slug) + '</span></a>';
+        } else {
+          html += '<span></span>';
+        }
+        if (next) {
+          html += '<a class="bp-nav-item next" href="#/post/' + encodeURIComponent(next.slug) + '">' +
+            '<span class="bp-nav-label">下一篇 →</span>' +
+            '<span class="bp-nav-title">' + escapeHtml(next.title || next.slug) + '</span></a>';
+        }
+        $articleNav.innerHTML = html;
+      }
+
+      function openOverlay(slug) {
+        var post = null;
+        for (var i = 0; i < state.published.length; i++) {
+          if (state.published[i].slug === slug) {
+            post = state.published[i];
+            break;
+          }
+        }
+        /* 不存在的文章（含草稿）直接不打开详情，避免草稿泄露 */
+        if (!post) {
+          closeOverlay(true);
+          return;
+        }
+        renderArticle(post, false);
+      }
+
+      function openLocalPreview() {
+        var raw = null;
+        try {
+          raw = JSON.parse(sessionStorage.getItem('gh_blog_preview_post') || 'null');
+        } catch (_) {}
+        if (!raw || typeof raw !== 'object' || !raw.title) {
+          closeOverlay(true);
+          return;
+        }
+        renderArticle({
+          slug: String(raw.slug || '(未命名)'),
+          title: String(raw.title || ''),
+          date: String(raw.date || ''),
+          updatedAt: '',
+          tags: Array.isArray(raw.tags) ? raw.tags.map(String) : [],
+          summary: String(raw.summary || ''),
+          cover: String(raw.cover || ''),
+          readingMinutes: raw.readingMinutes,
+          content: String(raw.content || '')
+        }, true);
       }
 
       function closeOverlay(skipHistory) {
+        var wasOpen = !$overlay.hidden;
         $overlay.hidden = true;
         document.body.style.overflow = '';
         $articleBox.innerHTML = '';
+        $articleNav.innerHTML = '';
         $articleSlug.textContent = '';
         document.title = '文章 - o0l1z2';
+        state.openedFromList = false;
+        updateFloatButton();
 
+        if (wasOpen && state.lastFocused && typeof state.lastFocused.focus === 'function') {
+          state.lastFocused.focus();
+          state.lastFocused = null;
+        }
         if (!skipHistory && /^#\/post\//.test(location.hash || '')) {
           history.replaceState(null, '', location.pathname + location.search);
         }
       }
 
+      function backToList() {
+        /* 从列表点击进来的，用 history.back() 让浏览器「后退」也能回到列表 */
+        if (state.openedFromList) {
+          history.back();
+        } else {
+          closeOverlay(false);
+        }
+      }
+
       function handleRoute() {
         var hash = location.hash || '';
+        if (hash === '#/preview/local') {
+          openLocalPreview();
+          return;
+        }
         var m = hash.match(/^#\/post\/(.+)$/);
-
         if (m) {
-          openOverlay(decodeURIComponent(m[1]));
+          try {
+            openOverlay(decodeURIComponent(m[1]));
+          } catch (_) {
+            closeOverlay(true);
+          }
         } else {
           closeOverlay(true);
         }
       }
 
-      document.getElementById('bpCloseArticle').addEventListener('click', function () {
-        closeOverlay(false);
+      $closeArticle.addEventListener('click', backToList);
+
+      document.addEventListener('keydown', function (e) {
+        if ($overlay.hidden) return;
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          backToList();
+          return;
+        }
+        if (e.key === 'Tab') {
+          var focusable = Array.prototype.filter.call(
+            $overlay.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])'),
+            function (el) { return el.offsetParent !== null; }
+          );
+          if (!focusable.length) return;
+          var first = focusable[0];
+          var last = focusable[focusable.length - 1];
+          if (e.shiftKey && document.activeElement === first) {
+            e.preventDefault();
+            last.focus();
+          } else if (!e.shiftKey && document.activeElement === last) {
+            e.preventDefault();
+            first.focus();
+          }
+        }
       });
+
+      $moreBtn.addEventListener('click', function () {
+        state.visibleCount += PAGE_SIZE;
+        renderList();
+      });
+
+      $clearFilters.addEventListener('click', function () {
+        state.activeTag = '';
+        state.search = '';
+        state.visibleCount = PAGE_SIZE;
+        $search.value = '';
+        renderTags();
+        renderList();
+      });
+
+      if ($searchToggle && $filterPanel) {
+        $searchToggle.addEventListener('click', function () {
+          var open = !$filterPanel.classList.contains('open');
+          $filterPanel.classList.toggle('open', open);
+          $searchToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+          $searchToggle.setAttribute('aria-label', open ? '关闭搜索与筛选' : '搜索与筛选');
+          if (open) {
+            $search.focus();
+          } else {
+            state.search = '';
+            state.activeTag = '';
+            state.visibleCount = PAGE_SIZE;
+            $search.value = '';
+            renderTags();
+            renderList();
+          }
+        });
+      }
 
       if ($floatTop) {
         $floatTop.addEventListener('click', function () {
-          window.scrollTo({ top: 0, behavior: 'smooth' });
+          var target = $overlay.hidden ? window : $overlay;
+          if (target === window) {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          } else {
+            target.scrollTo({ top: 0, behavior: 'smooth' });
+          }
         });
       }
 
       function updateFloatButton() {
-        if (!$floatTop) return;
-        if (window.pageYOffset > 320) {
-          $floatTop.classList.add('show');
-        } else {
-          $floatTop.classList.remove('show');
+        var y = $overlay.hidden ? window.pageYOffset : $overlay.scrollTop;
+        var $topbar = document.querySelector('.bp-topbar');
+        if ($topbar) $topbar.classList.toggle('scrolled', window.pageYOffset > 8);
+        if ($floatTop) $floatTop.classList.toggle('show', y > 320);
+        if ($readProgress) {
+          var max = $overlay.hidden
+            ? (document.documentElement.scrollHeight - window.innerHeight)
+            : ($overlay.scrollHeight - $overlay.clientHeight);
+          var pct = max > 0 ? Math.min(100, Math.max(0, y / max * 100)) : 0;
+          $readProgress.style.width = ($overlay.hidden ? 0 : pct) + '%';
         }
       }
 
+      $articleBox.addEventListener('click', function (e) {
+        var btn = e.target.closest && e.target.closest('.bp-code-copy');
+        if (!btn) return;
+        var wrap = btn.closest('.bp-code-wrap');
+        var code = wrap && wrap.querySelector('pre code');
+        if (!code) return;
+        var text = code.textContent || '';
+        var done = function () {
+          btn.textContent = '已复制';
+          setTimeout(function () { btn.textContent = '复制'; }, 1600);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done).catch(function () {});
+        } else {
+          var ta = document.createElement('textarea');
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand('copy'); done(); } catch (_) {}
+          document.body.removeChild(ta);
+        }
+      });
+
       window.addEventListener('scroll', updateFloatButton, { passive: true });
+      $overlay.addEventListener('scroll', updateFloatButton, { passive: true });
 
       var searchTimer = null;
       if ($search) {
         $search.addEventListener('input', function (e) {
           state.search = e.target.value.trim();
+          state.visibleCount = PAGE_SIZE;
           clearTimeout(searchTimer);
           searchTimer = setTimeout(renderList, 120);
         });
